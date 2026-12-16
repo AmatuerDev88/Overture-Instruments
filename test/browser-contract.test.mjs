@@ -1209,3 +1209,29 @@ test('Community feed does not JSON-clone unloaded instrument patch data', async 
   assert.match(normalizer, /item\\.patch_data == null\\) return item/);
   assert.match(app, /return normalizeCommunityItem\\(\\{ \\.\\.\\.item, patch_data: data\\.patch_data \\}\\)\\.patch_data/);
 });
+
+
+test('Sequential Pro 3 modulation matrix matches the faceplate and remains responsive', async () => {
+  const [page, app, styles, worker] = await Promise.all([
+    readFile(new URL('../html/sequential-pro-3.html', import.meta.url), 'utf8'),
+    readFile(new URL('../js/sequential-pro-3.js', import.meta.url), 'utf8'),
+    readFile(new URL('../css/sequential-pro-3.css', import.meta.url), 'utf8'),
+    readFile(new URL('../service-worker.js', import.meta.url), 'utf8'),
+  ]);
+  assert.match(app, /MODULATION MATRIX/);
+  assert.match(app, /for\(let i=0;i<32;i\+\+\)/);
+  assert.match(app, /p3-route-field p3-route-source/);
+  assert.match(app, /p3-route-field p3-route-destination/);
+  assert.match(app, /p3-route-field p3-route-depth/);
+  assert.match(app, /amount\.min='-1';amount\.max='1'/);
+  assert.match(app, /renderDepth\(row,r\.amount\)/);
+  assert.match(app, /this\.postPatch\(\)/);
+  assert.match(styles, /\.p3-matrix-dialog \.p3-matrix-header/);
+  assert.match(styles, /\.p3-route-depth \.p3-overture-slider/);
+  assert.match(styles, /@media\(max-width:760px\)/);
+  assert.match(styles, /@media\(max-width:480px\)/);
+  const asset = '/css/sequential-pro-3.css?v=20261216-pro3-mod-matrix-r1';
+  assert.ok(page.includes(asset));
+  assert.ok(worker.includes(asset));
+  assert.match(worker, /overture-shell-v180/);
+});
