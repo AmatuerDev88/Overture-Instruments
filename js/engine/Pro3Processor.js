@@ -121,7 +121,7 @@ class Pro3Processor extends AudioWorkletProcessor{
     cL:cl.map(n=>({b:new Float32Array(n),i:0,s:0})),cR:cl.map(n=>({b:new Float32Array(n+len(23)),i:0,s:0})),
     aL:al.map(n=>({b:new Float32Array(n),i:0})),aR:al.map(n=>({b:new Float32Array(n+len(23)),i:0}))};};
   this.fx=[mk(),mk()];this.outL=0;this.outR=0;
-  this.seqStep=0;this.seqPhase=0;this.seqRunning=false;this.arpPhase=0;this.arpStep=0;this.arpNote=-1;this.seqNote=-1;this.externalClock=0;
+  this.seqStep=0;this.seqPhase=0;this.seqRunning=false;this.arpPhase=0;this.arpStep=0;this.arpNote=-1;this.seqNote=-1;this.seqTrackNotes=[-1,-1];this.externalClock=0;
   this.auto={};this.scheduled=[];this.port.onmessage=e=>this.message(e.data);
     seedPreviewMessages(this, options?.processorOptions?.messages, this.message);
  }
@@ -159,13 +159,13 @@ class Pro3Processor extends AudioWorkletProcessor{
   else if(m.t==="at")this.at=clamp(m.value);
   else if(m.t==="touch")this.touch=clamp(m.value);
   else if(m.t==="sustain"){this.sustain=!!m.down;if(!this.sustain)this.releaseUnheld();}
-  else if(m.t==="allOff"){this.held.clear();this.voices.forEach(v=>{v.gate=false;v.ampEnv.gate=false;v.ampEnv.stage="release";});Object.values(this.envs).forEach(e=>{e.gate=false;e.stage="release";});}
+  else if(m.t==="allOff"){this.held.clear();this.seqTrackNotes=[-1,-1];this.voices.forEach(v=>{v.gate=false;v.ampEnv.gate=false;v.ampEnv.stage="release";});Object.values(this.envs).forEach(e=>{e.gate=false;e.stage="release";});}
   else if(m.t==="sequence"){this.p.seqTracks=m.tracks||this.p.seqTracks;this.p.seqDestinations=m.destinations||this.p.seqDestinations;this.p.seqLength=m.length||this.p.seqLength;}
-  else if(m.t==="transport"){this.seqRunning=!!m.play;this.seqStep=0;this.seqPhase=0;this.arpPhase=0;this.arpStep=0;if(!this.seqRunning&&this.seqNote>=0){this.noteOffArp(this.seqNote);this.seqNote=-1;}}
+  else if(m.t==="transport"){this.seqRunning=!!m.play;this.seqStep=0;this.seqPhase=0;this.arpPhase=0;this.arpStep=0;if(!this.seqRunning){if(this.seqNote>=0){this.noteOffArp(this.seqNote);this.seqNote=-1;}this.releaseSequencerTrackNotes();}}
   else if(m.t==="clock"){this.externalClock=(this.externalClock+1)%24;if(this.externalClock===0){this.seqPhase=1;this.arpPhase=1;}}
   else if(m.t==="wavetable"){if(m.data&&m.data.length>=64){const data=new Float32Array(m.data);let peak=0;for(const x of data)peak=Math.max(peak,Math.abs(x));if(peak>0)for(let i=0;i<data.length;i++)data[i]/=peak;this.userTable=data;}}
   else if(m.t==="feedbackClear"){this.fb.fill(0);this.fbLp=0;}
-  else if(m.t==="panic"){this.held.clear();this.voices.forEach(v=>{v.gate=false;v.ampEnv.gate=false;});Object.values(this.envs).forEach(e=>{e.gate=false;e.stage="release";});}
+  else if(m.t==="panic"){this.held.clear();this.seqTrackNotes=[-1,-1];this.voices.forEach(v=>{v.gate=false;v.ampEnv.gate=false;});Object.values(this.envs).forEach(e=>{e.gate=false;e.stage="release";});}
  }
  noteOn(note,vel){
   this.held.set(note,vel);this.arpLatched.delete(note);this.velocity=vel;
@@ -321,7 +321,10 @@ class Pro3Processor extends AudioWorkletProcessor{
   if(this.seqRunning){
    const swing=clamp(this.p.seqSwing)*.42;
    this.seqPhase+=(clamp(this.p.bpm,30,260)/60)*dt*((this.seqStep%2)?1-swing:1+swing);
-   if(this.seqNote>=0&&this.seqPhase>=clamp(this.p.seqGate,.05,1)){this.noteOffArp(this.seqNote);this.seqNote=-1;}
+   if(this.seqPhase>=clamp(this.p.seqGate,.05,1)){
+    if(this.seqNote>=0){this.noteOffArp(this.seqNote);this.seqNote=-1;}
+    this.releaseSequencerTrackNotes();
+   }
    if(this.seqPhase>=1){this.seqPhase-=1;this.sequenceTick();}
   }
   if(this.p.arpEnabled&&!this.held.size&&this.arpNote>=0){this.noteOffArp(this.arpNote);this.arpNote=-1;}
@@ -343,17 +346,32 @@ class Pro3Processor extends AudioWorkletProcessor{
   else if(this.currentNote===n)this.voices.forEach(v=>{v.gate=false;});
   this.updateSharedGate();
  }
+ releaseSequencerTrackNotes(){
+  for(let lane=0;lane<2;lane++){
+   const note=this.seqTrackNotes[lane];
+   if(note<0)continue;
+   const voice=this.voices[lane+1];
+   if(this.p.mode==="paraphonic"&&voice.note===note){
+    voice.gate=false;voice.ampEnv.gate=false;
+    if(voice.ampEnv.stage!=="idle")voice.ampEnv.stage="release";
+   }
+   this.seqTrackNotes[lane]=-1;
+  }
+  this.updateSharedGate();
+ }
  sequenceTick(){
   const len=clamp(Number(this.p.seqLength)||16,1,64),mode=this.p.seqMode;let step=this.seqStep;
   if(mode==="reverse")step=(len-1-this.seqStep)%len;else if(mode==="random")step=Math.floor(Math.random()*len);
-  else if(mode==="forwardReverse"){const n=this.seqStep%(len*2-2||1);step=n<len?n:len*2-2-n;}
-  this.seqStep=(this.seqStep+1)%len;
+  else if(mode==="forwardReverse"){const period=len>1?len*2-2:1,n=this.seqStep%period;step=n<len?n:period-n;}
+  const period=mode==="forwardReverse"&&len>1?len*2-2:len;
+  this.seqStep=(this.seqStep+1)%period;
   const tracks=this.p.seqTracks||[];
   if(this.seqNote>=0){this.noteOffArp(this.seqNote);this.seqNote=-1;}
+  this.releaseSequencerTrackNotes();
   const get=i=>tracks[i]&&tracks[i][step];
   const n=get(0);
   if(n!==null&&n!==undefined&&Number(n)>=0){const note=clamp(Number(n),24,108);this.trigger(note,.82);this.seqNote=note;}
-  if(this.p.mode==="paraphonic"){for(let i=1;i<3;i++){const v=get(i);if(v!==null&&v!==undefined){const voice=this.voices[i];voice.note=clamp(Number(v),24,108);voice.gate=true;voice.ampEnv.gate=true;voice.ampEnv.stage="attack";voice.ampEnv.time=0;}}}
+  if(this.p.mode==="paraphonic"){for(let i=1;i<3;i++){const v=get(i);if(v!==null&&v!==undefined&&Number(v)>=0){const voice=this.voices[i],note=clamp(Number(v),24,108);voice.note=note;voice.gate=true;voice.ampEnv.gate=true;voice.ampEnv.stage="attack";voice.ampEnv.time=0;this.seqTrackNotes[i-1]=note;}}}
   this.auto={};for(let i=3;i<16;i++){const v=get(i);if(v!==null&&v!==undefined)this.auto[this.p.seqDestinations?.[i]||"none"]=clamp(v);}
  }
  /* ---------- control block ---------- */
