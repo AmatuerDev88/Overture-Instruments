@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v177';
+const CACHE = 'overture-shell-v178';
 const APP_SHELL = [
   '/account',
   '/login',
@@ -42,9 +42,8 @@ const APP_SHELL = [
   '/css/keyboard.css',
   '/css/hohner-d6.css?v=20261106-audio-r1',
   '/css/hardware-panel.css',
-  '/css/sequential-pro-3.css?v=20261112-layout-r3',
-  '/css/sequential-pro-3.css?v=20261119-pro3-final-r1',
-  '/js/sequential-pro-3.js?v=20261125-computer-keys-r1',
+  '/css/sequential-pro-3.css?v=20261215-pro3-faceplate-r1',
+  '/js/sequential-pro-3.js?v=20261215-pro3-faceplate-r1',
   '/css/udo-super-8.css?v=20261119-lfo-brand-r1',
   '/css/ob-xa.css?v=20261123-hardware-panel-r1',
   '/css/library.css?v=20261117-amber-signal-r1',
@@ -213,6 +212,7 @@ const APP_SHELL = [
   '/js/shared/presetStore.js',
   '/js/shared/pwa.js',
   '/js/shared/hardwarePanel.js',
+  '/js/shared/pro3Panel.js',
   '/js/shared/site-nav.js',
   '/js/shared/site-theme.js',
   '/js/shared/workletEngine.js',

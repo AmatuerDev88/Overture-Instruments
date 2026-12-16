@@ -2,7 +2,8 @@ import { WorkletEngine } from './shared/workletEngine.js';
 import { PresetStore } from './shared/presetStore.js';
 import { performance, power } from './shared/panel.js';
 import { registerMidiTargetProvider } from './shared/midiMap.js';
-import { createHardwareSurface,addPanel,addRow,addLabel,addKnob,addFader,addButton,addSelect,addSlider,addDisplay,addKeyboard,addWheel,addTouchStrip } from './shared/hardwarePanel.js';
+import { createHardwareSurface,addPanel,addRow,addLabel,addFader,addButton,addSlider,addKeyboard,addWheel } from './shared/hardwarePanel.js';
+import { addPro3Knob,addPro3Stepper,addPro3Encoder,addPro3Choice,addPro3Touch,addPro3Oled } from './shared/pro3Panel.js';
 import { PRO3_PRESETS } from './data/pro3Presets.js';
 import { consumeCommunityInstrumentPreset, createCommunityShareButton, clearCommunitySource } from './shared/communityPreset.js';
 
@@ -47,7 +48,13 @@ const SEQ_DESTS=['note','none','osc1Pitch','osc2Pitch','osc3Pitch','osc1Shape','
 const FX_TYPES=['off','stereoDelay','bbdDelay','chorus','flanger','phaser','ringMod','rotary','digitalDistortion','highPass','superPlate'];
 const FX_LABELS=['Off','Stereo delay','BBD delay','Chorus','Flanger','Phaser','Ring mod','Rotary','Digital dist.','High-pass','Plate reverb'];
 const OCTAVES=[-2,-1,0,1,2];
+const BANK_SIZE=9;
+const SEQ_DEST_LABELS={note:'Note',none:'Off',osc1Pitch:'Osc 1 pitch',osc2Pitch:'Osc 2 pitch',osc3Pitch:'Osc 3 pitch',osc1Shape:'Osc 1 shape',osc2Shape:'Osc 2 shape',osc3ShapeMod:'Osc 3 morph',filterCutoff:'Cutoff',resonance:'Resonance',fx1Mix:'FX 1 mix',fx2Mix:'FX 2 mix',feedbackAmount:'Feedback'};
+const ARP_MODE_LABELS={up:'Up',down:'Down',upDown:'Up/Down',random:'Random',assign:'Assign'};
+const SEQ_MODE_LABELS={forward:'Forward',reverse:'Reverse',forwardReverse:'Fwd/Rev',random:'Random'};
+const WAVE_GLYPHS={saw:'saw',triangle:'triangle',pulse:'pulse',sine:'sine',superSaw:'superSaw',wavetable:'wavetable'};
 const fmt2=v=>Number(v).toFixed(2);
+
 
 class Pro3App{
  constructor(){
@@ -83,22 +90,8 @@ class Pro3App{
   const community=consumeCommunityInstrumentPreset('sequential-pro-3',clean);
   if(community){this.patch=community.data;this.refresh();this.displayHardwarePreset(community.title);this.refreshHardwarePresetList(this.hwPresets?.value||'f:0');}
  }
- set(k,v){this.patch[k]=v;this.engine.post({t:'param',key:k,value:v});if(k==='seqTrack')this.updateSequence();this.syncHardware?.();}
+ set(k,v){this.patch[k]=v;this.engine.post({t:'param',key:k,value:v});if(k==='mode')this.updateOledStatus?.();}
  postPatch(){this.engine.post({t:'patch',patch:this.patch});}
- makeKnobs(parent,defs){
-  const row=el('div','pn-knobs',parent);
-  defs.forEach(([key,label,min=0,max=1])=>{
-   const item=knob(row,{label,min,max,value:this.patch[key],size:45,formatValue:v=>Number(v).toFixed(max>5?1:2),onChange:v=>this.set(key,v)});
-   this.ui[key]=item;
-  });
- }
- makeSelect(parent,key,label,options){
-  const item=select(parent,label,options,this.patch[key],v=>this.set(key,typeof this.patch[key]==='number'?Number(v):v));
-  this.ui[key]=item;return item;
- }
- makeToggle(parent,key,label){
-  const item=toggle(parent,label,this.patch[key],v=>this.set(key,v));this.ui[key]=item;return item;
- }
  loadProgram(id){
   const key=String(id||'f:0');let item=null;
   if(key.startsWith('f:'))item=FACTORY[Number(key.slice(2))];else if(key.startsWith('u:'))item=this.store.get(key.slice(2));
@@ -106,8 +99,25 @@ class Pro3App{
   this.patch=clean(clone(item.data));this.refresh();
   this.displayHardwarePreset(item.name);this.refreshHardwarePresetList(key);
  }
- set(k,v){this.patch[k]=v;this.engine.post({t:'param',key:k,value:v});}
- postPatch(){this.engine.post({t:'patch',patch:this.patch});}
+ programIds(){return [...FACTORY.map((_,i)=>'f:'+i),...this.store.items.map(item=>'u:'+item.id)];}
+ stepProgram(d){
+  const ids=this.programIds(),cur=Math.max(0,ids.indexOf(this.hwPresets.value));
+  clearCommunitySource();this.presets.load(ids[(cur+d+ids.length)%ids.length]);
+ }
+ stepBank(d){
+  const ids=this.programIds(),cur=Math.max(0,ids.indexOf(this.hwPresets.value)),banks=Math.max(1,Math.ceil(ids.length/BANK_SIZE));
+  const next=(Math.floor(cur/BANK_SIZE)+d+banks)%banks;
+  clearCommunitySource();this.presets.load(ids[Math.min(next*BANK_SIZE+cur%BANK_SIZE,ids.length-1)]);
+ }
+ updateOledStatus(){
+  if(!this.hwDisplay||!this.hwPresets)return;
+  const ids=this.programIds(),i=Math.max(0,ids.indexOf(this.hwPresets.value)),user=String(ids[i]||'').startsWith('u:');
+  this.hwDisplay.setStatus('BANK '+(Math.floor(i/BANK_SIZE)+1)+'   PGM '+(i%BANK_SIZE+1)+(user?'   USER':''),this.patch.mode==='paraphonic'?'PARAPHONIC':'MONO');
+ }
+ saveProgram(){
+  const name=prompt('Name this Pro 3 program','My Pro 3 Program');if(name===null)return;
+  try{const item=this.store.save(name,clone(this.patch));this.refreshHardwarePresetList('u:'+item.id);this.hwDisplay.set(item.name.toUpperCase(),'USER PROGRAM SAVED');}catch(e){alert(e.message);}
+ }
  postSequence(){this.engine.post({t:'sequence',tracks:this.patch.seqTracks,destinations:this.patch.seqDestinations,length:Number(this.patch.seqLength)||16});}
  toggleStep(i){
   const track=Number(this.patch.seqTrack)||0,step=this.seqPage*16+i,arr=this.patch.seqTracks[track];
@@ -117,7 +127,7 @@ class Pro3App{
  renderSteps(){
   const track=Number(this.patch.seqTrack)||0,offset=this.seqPage*16;
   this.hwSteps?.forEach((c,i)=>{const v=this.patch.seqTracks[track]?.[offset+i];c.setValue(v!==null&&v!==undefined,true);});
-  if(this.hwDest){this.hwDest.setValue(this.patch.seqDestinations[track]||'none');this.hwDest.el.disabled=track<3;}
+  if(this.hwDest){this.hwDest.setValue(this.patch.seqDestinations[track]||'none');this.hwDest.setDisabled(track<3);}
  }
  applyMorph(t){
   if(!this.morphA||!this.morphB)return;
@@ -138,62 +148,169 @@ class Pro3App{
  buildHardwarePanel(){
   const root=document.getElementById('pro3-root');
   const hw=createHardwareSurface(root,{id:'sequential-pro-3',skin:'pro3',programLabel:'PRO 3 · INITIAL PROGRAM'});
-  this.hw=hw;const p=hw.instrument;this.midi=hw.midi;
+  this.hw=hw;this.midi=hw.midi;
+  // The standard Pro 3 is a light-grey plastic and metal chassis with grey plastic end cheeks that carry the Sequential wordmark.
+  const cheek=side=>{const c=document.createElement('div');c.className='p3-cheek p3-cheek-'+side;c.setAttribute('aria-hidden','true');const img=document.createElement('img');img.src='/ui/Logos/Sequential_logo.png';img.alt='';img.draggable=false;c.appendChild(img);return c;};
+  hw.instrument.appendChild(cheek('left'));
+  const p=document.createElement('div');p.className='p3-face';hw.instrument.appendChild(p);
+  hw.instrument.appendChild(cheek('right'));
   const remember=(type,key,control)=>{this.hwControls[type].push({key,control});this.hwControls.all.push(control);return control;};
+  const show=(group,label,text)=>this.hwDisplay?.peek(String(label).toUpperCase(),group+' · '+text);
+  const optionText=(options,labels,v)=>String(labels?.[options.indexOf(v)]??v).toUpperCase();
   const k=(parent,key,label,o={})=>{
-   const control=addKnob(parent,{label,min:o.min??0,max:o.max??1,value:this.patch[key],step:o.step,size:o.size||48,small:o.small,bipolar:o.bipolar,accent:o.accent,midiId:'PRO3:'+key,group:o.group||'SYNTHESIS',formatValue:o.fmt||(o.max>10?(v=>Number(v).toFixed(1)):o.max>5?(v=>String(Math.round(v))):fmt2),onChange:v=>this.set(key,v)});
+   const group=o.group||'SYNTHESIS',fmt=o.fmt||(o.max>10?(v=>Number(v).toFixed(1)):o.max>5?(v=>String(Math.round(v))):fmt2);
+   const control=addPro3Knob(parent,{label,print:o.print,min:o.min??0,max:o.max??1,value:this.patch[key],step:o.step,size:o.size||42,bipolar:o.bipolar,encoder:o.encoder,midiId:'PRO3:'+key,group,formatValue:fmt,onTouch:text=>show(group,label,text),onChange:v=>{this.set(key,v);show(group,label,fmt(v));}});
    control.el.dataset.key=key;
    return remember('knobs',key,control);
   };
   const f=(parent,key,label,o={})=>remember('faders',key,addFader(parent,{label,value:this.patch[key],height:o.height||84,midiId:'PRO3:'+key,group:o.group||'SYNTHESIS',onChange:v=>this.set(key,v)}));
   const b=(parent,key,label,o={})=>remember('buttons',key,addButton(parent,{label,value:!!this.patch[key],led:o.led||'red',midiId:'PRO3:'+key,group:o.group||'SYNTHESIS',onChange:v=>this.set(key,v)}));
-  const s=(parent,key,label,options,o={})=>{const c=addSelect(parent,{label,options,value:this.patch[key],optionLabels:o.labels,wide:o.wide,midiId:'PRO3:'+key,group:o.group||'SYNTHESIS',onChange:v=>{this.set(key,v);if(o.after)o.after(v);}});c.holder.dataset.key=key;c.el._oiMidi.id='PRO3:'+key;return remember('selects',key,c);};
+  // Detented encoder with a readout window: used where the hardware chooses from a list.
+  const s=(parent,key,label,options,o={})=>{
+   const group=o.group||'SYNTHESIS';
+   const c=addPro3Stepper(parent,{label,print:o.print,options,optionLabels:o.labels,value:this.patch[key],wide:o.wide,size:o.size||34,midiId:'PRO3:'+key,group,onTouch:text=>show(group,label,text),onChange:v=>{this.set(key,typeof this.patch[key]==='number'?Number(v):v);if(o.after)o.after(v);show(group,label,optionText(options,o.labels,v));}});
+   c.el.dataset.key=key;return remember('selects',key,c);
+  };
+  // LED-button group: one lit button per choice, like the printed wave/octave/filter selectors.
+  const ch=(parent,key,label,options,o={})=>{
+   const group=o.group||'SYNTHESIS';
+   const c=addPro3Choice(parent,{label,options,optionLabels:o.labels,icons:o.icons,neutral:o.neutral,value:this.patch[key],className:o.className||'',midiId:'PRO3:'+key,group,onChange:v=>{this.set(key,typeof this.patch[key]==='number'?Number(v):v);if(o.after)o.after(v);show(group,label,optionText(options,o.labels,v));}});
+   c.el.dataset.key=key;return remember('selects',key,c);
+  };
 
-  // ---- top strip: brand, display, voice, power ----
-  const top=addRow(p,'p3-top');
-  const brand=document.createElement('div');brand.className='p3-brand';top.appendChild(brand);
+  // ---- brand strip ----
+  const brand=document.createElement('div');brand.className='p3-brand';p.appendChild(brand);
   const logo=document.createElement('img');logo.src='/ui/Logos/Sequential_logo.png';logo.alt='Sequential';logo.draggable=false;brand.appendChild(logo);
-  const model=document.createElement('div');model.className='p3-model';model.innerHTML='<strong>PRO 3</strong><span>Hybrid multi-filter monosynth</span>';brand.appendChild(model);
-  this.hwDisplay=addDisplay(top,{brand:'PROGRAM / PARAMETER DISPLAY'});this.display=this.hwDisplay;this.display.flash=m=>this.hwDisplay.set(String(m).toUpperCase(),'PRO 3');this.hwDisplay.set('001 · PROLOGUE BASS','OVERTURE PROGRAM');
-  const voice=addRow(top,'p3-voice');
-  s(voice,'mode','Voice mode',['mono','paraphonic'],{group:'PERFORMANCE',wide:true});
-  this.hwPower=addButton(voice,{label:'POWER',value:false,toggle:false,led:'green',group:'GLOBAL',onChange:async()=>{const ready=await this.activateAudio?.();this.hwPower?.setValue(!!ready,true);}});
+  const model=document.createElement('div');model.className='p3-model';model.innerHTML='<strong>PRO 3</strong><span>Multi-filter mono / paraphonic synthesizer</span>';brand.appendChild(model);
 
-  // ---- compact upper strip: global modulation, effects, sequencer and arp ----
-  const upper=document.createElement('div');upper.className='p3-upper';p.appendChild(upper);
+  // ---- row A: global, LFOs, program display, effects ----
+  const rowA=addRow(p,'p3-row p3-row-a');
+  const global=addPanel(rowA,{title:'Master',className:'p3-global'});
+  const voiceKnobs=addRow(global.body,'p3-global-knobs');
+  k(voiceKnobs,'volume','Master Volume',{size:50,group:'GLOBAL'});
+  k(voiceKnobs,'distortion','Distortion',{size:44,group:'GLOBAL'});
+  k(voiceKnobs,'glide','Glide Rate',{size:44,group:'GLOBAL'});
+  const voiceButtons=addRow(global.body,'p3-global-buttons');
+  b(voiceButtons,'hold','Hold',{group:'GLOBAL',led:'amber'});
+  ch(voiceButtons,'mode','Voice mode',['mono','paraphonic'],{group:'PERFORMANCE',labels:['MONO','PARA'],className:'p3-voice-mode'});
+  this.hwPower=addButton(voiceButtons,{label:'POWER',value:false,toggle:false,led:'green',group:'GLOBAL',onChange:async()=>{const ready=await this.activateAudio?.();this.hwPower?.setValue(!!ready,true);}});
 
-  const global=addPanel(upper,{title:'Modulation',sub:'global controls and routing',className:'p3-global'});
-  k(global.body,'volume','Master Volume',{size:43,group:'GLOBAL'});
-  k(global.body,'distortion','Distortion',{size:40,group:'GLOBAL'});
-  k(global.body,'glide','Glide Rate',{size:40,group:'GLOBAL'});
-  b(global.body,'hold','Hold',{group:'GLOBAL',led:'amber'});
-  const matrixAccess=document.createElement('button');
-  matrixAccess.type='button';
-  matrixAccess.className='p3-matrix-trigger';
-  matrixAccess.textContent='MOD MATRIX';
-  matrixAccess.addEventListener('click',()=>{this.refreshMatrix();this.matrixDialog.showModal();});
-  global.body.appendChild(matrixAccess);
+  const lfo=addPanel(rowA,{title:'LFO',className:'p3-lfo'});
+  for(let i=1;i<=3;i++){
+   const col=document.createElement('div');col.className='p3-col';lfo.body.appendChild(col);addLabel(col,'LFO '+i,'p3-col-title');
+   ch(col,'lfo'+i+'Wave','Shape',['triangle','saw','reverseSaw','square','sampleHold'],{group:'LFO '+i,labels:['TRI','SAW','R.SAW','SQR','S&H'],icons:{triangle:'triangle',saw:'saw',reverseSaw:'reverseSaw',square:'square',sampleHold:'sampleHold'},className:'p3-lfo-shapes'});
+   const primary=addRow(col,'p3-pair');
+   k(primary,'lfo'+i+'Rate','Rate',{size:40,group:'LFO '+i});
+   k(primary,'lfo'+i+'Amount','Amount',{size:40,group:'LFO '+i});
+   const secondary=addRow(col,'p3-pair');
+   k(secondary,'lfo'+i+'Phase','Phase',{size:34,group:'LFO '+i});
+   k(secondary,'lfo'+i+'Slew','Slew',{size:34,group:'LFO '+i});
+   b(col,'lfo'+i+'Sync','Sync',{group:'LFO '+i});
+  }
 
-  const fx=addPanel(upper,{title:'Effects',sub:'stereo signal processors',className:'p3-fx'});
+  const prog=addPanel(rowA,{title:'Program',className:'p3-display-panel'});
+  const dgrid=document.createElement('div');dgrid.className='p3-display-grid';prog.body.appendChild(dgrid);
+  addPro3Encoder(dgrid,{label:'Bank',size:46,onStep:d=>this.stepBank(d)});
+  this.hwDisplay=addPro3Oled(dgrid);this.display=this.hwDisplay;this.display.flash=m=>this.hwDisplay.set(String(m).toUpperCase(),'PRO 3');this.hwDisplay.set('1 · PROLOGUE BASS','OVERTURE PROGRAM');
+  addPro3Encoder(dgrid,{label:'Program',size:46,onStep:d=>this.stepProgram(d)});
+  const dbuttons=addRow(prog.body,'p3-display-buttons');
+  addButton(dbuttons,{label:'Write',toggle:false,led:'red',group:'GLOBAL',onChange:()=>this.saveProgram()});
+  addButton(dbuttons,{label:'Mod matrix',toggle:false,led:'amber',group:'GLOBAL',onChange:()=>{this.refreshMatrix();this.matrixDialog.showModal();}});
+
+  const fx=addPanel(rowA,{title:'Effects',className:'p3-fx'});
   [1,2].forEach(n=>{
-   const col=document.createElement('div');col.className='p3-fx-col';fx.body.appendChild(col);
-   s(col,'fx'+n+'Type','Effect '+n,FX_TYPES,{group:'EFFECTS',wide:true,labels:FX_LABELS});
+   const col=document.createElement('div');col.className='p3-fx-col';fx.body.appendChild(col);addLabel(col,'Effect '+n,'p3-col-title');
+   s(col,'fx'+n+'Type','Effect '+n,FX_TYPES,{group:'EFFECTS',wide:true,labels:FX_LABELS,print:'Type'});
    const r=addRow(col,'p3-fx-knobs');
-   k(r,'fx'+n+'Mix','Mix',{size:37,group:'EFFECTS'});
-   k(r,'fx'+n+'Time','Time',{size:37,group:'EFFECTS'});
-   k(r,'fx'+n+'Feedback','Feedback',{max:.88,size:37,group:'EFFECTS'});
-   k(r,'fx'+n+'Tone','Tone',{size:37,group:'EFFECTS'});
+   k(r,'fx'+n+'Mix','Mix',{size:38,group:'EFFECTS'});
+   k(r,'fx'+n+'Time','Time',{size:38,group:'EFFECTS'});
+   k(r,'fx'+n+'Feedback','Feedback',{max:.88,size:38,group:'EFFECTS'});
+   k(r,'fx'+n+'Tone','Tone',{size:38,group:'EFFECTS'});
   });
 
-  const seq=addPanel(upper,{title:'Sequencer',sub:'16 tracks · four 16-step phrases',className:'p3-seq'});
+  // ---- row B: signal flow left to right (oscillators, mixer, filter, envelopes) ----
+  const rowB=addRow(p,'p3-row p3-row-b');
+  const oscBank=addPanel(rowB,{title:'Oscillators',className:'p3-osc-bank'});
+  const oscCols=addRow(oscBank.body,'p3-osc-cols');
+  const osc=(n,title,waves)=>{
+   const col=document.createElement('div');col.className='p3-osc-col';oscCols.appendChild(col);
+   addLabel(col,title,'p3-col-title');
+   ch(col,'osc'+n+'Wave','Wave',waves,{group:'OSCILLATOR '+n,icons:WAVE_GLYPHS,labels:waves.map(w=>w==='superSaw'?'Super saw':w),className:waves.length>3?'p3-wave-grid':'p3-wave-row'});
+   ch(col,'osc'+n+'Octave','Octave',OCTAVES,{group:'OSCILLATOR '+n,neutral:0,labels:['-2','-1','0','+1','+2'],className:'p3-octave'});
+   return addRow(col,'p3-osc-knobs');
+  };
+  const o1=osc(1,'OSC 1',['saw','triangle','pulse']);
+  k(o1,'osc1Tune','Fine',{min:-7,max:7,step:.05,bipolar:true,size:40,group:'OSCILLATOR 1',fmt:v=>Number(v).toFixed(1)});
+  k(o1,'osc1Shape','Shape / PW',{size:40,group:'OSCILLATOR 1'});
+  k(o1,'osc1Slop','Slop',{size:40,group:'OSCILLATOR 1'});
+  k(o1,'osc1Glide','Glide',{size:40,group:'OSCILLATOR 1'});
+  const o2=osc(2,'OSC 2',['saw','triangle','pulse']);
+  k(o2,'osc2Tune','Fine',{min:-7,max:7,step:.05,bipolar:true,size:40,group:'OSCILLATOR 2',fmt:v=>Number(v).toFixed(1)});
+  k(o2,'osc2Shape','Shape / PW',{size:40,group:'OSCILLATOR 2'});
+  k(o2,'osc2Slop','Slop',{size:40,group:'OSCILLATOR 2'});
+  k(o2,'osc2Glide','Glide',{size:40,group:'OSCILLATOR 2'});
+  b(o2.parentElement,'osc2Sync','Sync',{group:'OSCILLATOR 2'});
+  const o3=osc(3,'OSC 3',['sine','triangle','saw','pulse','superSaw','wavetable']);
+  k(o3,'osc3Shape','Wavetable',{step:1/31,size:40,group:'OSCILLATOR 3',fmt:v=>'Bank '+(Math.round(v*31)+1)});
+  k(o3,'osc3ShapeMod','Morph',{size:40,group:'OSCILLATOR 3'});
+  k(o3,'osc3Tune','Fine',{min:-7,max:7,step:.05,bipolar:true,size:40,group:'OSCILLATOR 3',fmt:v=>Number(v).toFixed(1)});
+  k(o3,'osc3Glide','Glide',{size:40,group:'OSCILLATOR 3'});
+
+  const mix=addPanel(rowB,{title:'Mixer',className:'p3-mixer'});
+  k(mix.body,'osc1Level','OSC 1',{size:38,group:'MIXER'});
+  k(mix.body,'osc2Level','OSC 2',{size:38,group:'MIXER'});
+  k(mix.body,'osc3Level','OSC 3',{size:38,group:'MIXER'});
+  k(mix.body,'externalLevel','EXT AUDIO',{size:38,group:'MIXER'});
+  k(mix.body,'noiseLevel','NOISE',{size:38,group:'MIXER'});
+
+  const fl=addPanel(rowB,{title:'Filter',className:'p3-filter'});
+  const ftop=addRow(fl.body,'p3-filter-top');
+  ch(ftop,'filterType','Model',['prophet6','ladder','stateVariable'],{group:'FILTER',labels:['PROPHET-6','LADDER','STATE VAR'],className:'p3-filter-type'});
+  b(ftop,'filterBp','Band pass',{group:'FILTER'});
+  const fmain=addRow(fl.body,'p3-filter-main');
+  k(fmain,'filterCutoff','Cutoff',{step:.005,size:84,group:'FILTER',encoder:true});
+  const fknobs=addRow(fmain,'p3-filter-knobs');
+  k(fknobs,'resonance','Resonance',{step:.005,size:42,group:'FILTER'});
+  k(fknobs,'filterDrive','Drive',{size:42,group:'FILTER'});
+  k(fknobs,'filterEnvAmount','Env amount',{size:42,group:'FILTER'});
+  k(fknobs,'filterKeyTrack','Key track',{size:42,group:'FILTER'});
+  k(fknobs,'filterState','LP · notch · HP',{size:42,group:'FILTER'});
+
+  const env=addPanel(rowB,{title:'Envelopes',className:'p3-env'});
+  [['aux1','AUX 1'],['filter','FILTER'],['amp','AMP'],['aux2','AUX 2']].forEach(([prefix,label])=>{
+   const row=addRow(env.body,'p3-env-col');
+   addLabel(row,label,'p3-env-row-label');
+   const controls=addRow(row,'p3-env-controls');
+   [['Delay','DLY'],['Attack','ATK'],['Decay','DEC'],['Sustain','SUS'],['Release','REL']].forEach(([suffix,short])=>k(controls,prefix+suffix,short,{size:34,group:label}));
+   b(controls,prefix+'Loop','Loop',{group:label});
+  });
+
+  // ---- row C: arpeggiator, tuned feedback and sequencer ----
+  const rowC=addRow(p,'p3-row p3-row-c');
+  const arp=addPanel(rowC,{title:'Arpeggiator',className:'p3-arp'});
+  const arpButtons=addRow(arp.body,'p3-arp-buttons');
+  b(arpButtons,'arpEnabled','On',{group:'ARPEGGIATOR',led:'green'});
+  b(arpButtons,'arpLatch','Latch',{group:'ARPEGGIATOR'});
+  const arpMain=addRow(arp.body,'p3-arp-main');
+  s(arpMain,'arpMode','Mode',['up','down','upDown','random','assign'],{group:'ARPEGGIATOR',wide:true,labels:['up','down','upDown','random','assign'].map(m=>ARP_MODE_LABELS[m])});
+  s(arpMain,'arpDivision','Clock',[1,2,4,8,16],{group:'ARPEGGIATOR'});
+  k(arpMain,'arpRange','Octaves',{min:1,max:4,step:1,size:38,group:'ARPEGGIATOR',fmt:v=>String(Math.round(v))});
+  k(arpMain,'arpSwing','Swing',{size:38,group:'ARPEGGIATOR'});
+
+  const fb=addPanel(rowC,{title:'Tuned feedback',className:'p3-feedback'});
+  k(fb.body,'feedbackAmount','Amount',{min:-1,max:.96,step:.005,bipolar:true,size:42,group:'TUNED FEEDBACK'});
+  k(fb.body,'feedbackTune','Tuning',{min:0,max:48,step:1,size:42,group:'TUNED FEEDBACK',fmt:v=>String(Math.round(v))+' st'});
+  b(fb.body,'feedbackGrunge','Grunge',{group:'TUNED FEEDBACK'});
+
+  const seq=addPanel(rowC,{title:'Sequencer',className:'p3-seq'});
   const seqTop=addRow(seq.body,'p3-seq-top');
   s(seqTop,'seqTrack','Track',Array.from({length:16},(_,i)=>i),{labels:Array.from({length:16},(_,i)=>i+1),group:'SEQUENCER',after:()=>this.renderSteps()});
-  s(seqTop,'seqPhrase','Phrase',['A','B','C','D'],{group:'SEQUENCER',after:v=>{this.seqPage=['A','B','C','D'].indexOf(v);this.renderSteps();}});
-  this.hwDest=addSelect(seqTop,{label:'Track destination',options:SEQ_DESTS,value:'note',wide:true,midiId:'PRO3:seqDestination',group:'SEQUENCER',onChange:v=>{const t=Number(this.patch.seqTrack)||0;this.patch.seqDestinations[t]=v;this.patch.seqDestination=v;this.postSequence();}});
+  ch(seqTop,'seqPhrase','Phrase',['A','B','C','D'],{group:'SEQUENCER',className:'p3-phrase',after:v=>{this.seqPage=['A','B','C','D'].indexOf(v);this.renderSteps();}});
+  this.hwDest=addPro3Stepper(seqTop,{label:'Track destination',print:'Destination',options:SEQ_DESTS,optionLabels:SEQ_DESTS.map(d=>SEQ_DEST_LABELS[d]||d),value:'note',wide:true,size:34,midiId:'PRO3:seqDestination',group:'SEQUENCER',onTouch:text=>show('SEQUENCER','Track destination',text),onChange:v=>{const t=Number(this.patch.seqTrack)||0;this.patch.seqDestinations[t]=v;this.patch.seqDestination=v;this.postSequence();show('SEQUENCER','Track destination',SEQ_DEST_LABELS[v]||v);}});
   this.hwControls.all.push(this.hwDest);
-  s(seqTop,'seqMode','Play mode',['forward','reverse','forwardReverse','random'],{group:'SEQUENCER',wide:true});
+  s(seqTop,'seqMode','Play mode',['forward','reverse','forwardReverse','random'],{group:'SEQUENCER',wide:true,labels:['forward','reverse','forwardReverse','random'].map(m=>SEQ_MODE_LABELS[m])});
   s(seqTop,'seqLength','Length',Array.from({length:64},(_,i)=>i+1),{group:'SEQUENCER'});
-  k(seqTop,'bpm','Tempo',{min:30,max:260,step:1,size:38,group:'SEQUENCER',fmt:v=>String(Math.round(v))});
+  k(seqTop,'bpm','Tempo',{min:30,max:260,step:1,size:40,group:'SEQUENCER',fmt:v=>String(Math.round(v))});
   k(seqTop,'seqSwing','Swing',{size:38,group:'SEQUENCER'});
   k(seqTop,'seqGate','Gate',{size:38,group:'SEQUENCER'});
   b(seqTop,'seqEnabled','Play',{group:'SEQUENCER',led:'green'});
@@ -203,90 +320,44 @@ class Pro3App{
   const playBtn=this.hwControls.buttons.find(x=>x.key==='seqEnabled').control;
   playBtn.el.addEventListener('click',()=>this.engine.post({t:'transport',play:this.patch.seqEnabled}));
 
-  const arp=addPanel(upper,{title:'Arpeggiator',sub:'performance',className:'p3-arp'});
-  b(arp.body,'arpEnabled','On',{group:'ARPEGGIATOR',led:'green'});
-  b(arp.body,'arpLatch','Latch',{group:'ARPEGGIATOR'});
-  s(arp.body,'arpMode','Mode',['up','down','upDown','random','assign'],{group:'ARPEGGIATOR',wide:true});
-  s(arp.body,'arpDivision','Clock',[1,2,4,8,16],{group:'ARPEGGIATOR'});
-  k(arp.body,'arpRange','Octaves',{min:1,max:4,step:1,size:38,group:'ARPEGGIATOR',fmt:v=>String(Math.round(v))});
-  k(arp.body,'arpSwing','Swing',{size:38,group:'ARPEGGIATOR'});
+  // ---- performance controllers and keybed ----
+  const play=addRow(p,'hp-play p3-play');
+  const controllers=document.createElement('div');controllers.className='p3-controllers';play.appendChild(controllers);
+  const wheels=document.createElement('div');wheels.className='hp-wheels';controllers.appendChild(wheels);
+  const pitch=addWheel(wheels,{label:'Pitch',min:-1,max:1,value:0,height:128,spring:true,onChange:v=>this.engine.post({t:'bend',value:v}),midiId:'PRO3:Pitch Bend'});
+  const modw=addWheel(wheels,{label:'Mod',value:0,height:128,onChange:v=>this.engine.post({t:'mod',value:v}),midiId:'PRO3:Mod Wheel'});
+  const touch=addPro3Touch(wheels,{label:'Touch',onChange:v=>{this.patch.touch=v;this.engine.post({t:'touch',value:v});}});
+  this.hwControls.all.push(pitch,modw,touch);
+  const phones=document.createElement('div');phones.className='p3-phones';phones.innerHTML='<i class="p3-jack"></i><span>Phones</span>';controllers.appendChild(phones);
+  this.hwKeyboard=addKeyboard(play,{firstNote:36,count:37,keyColor:'amber',onNoteOn:(n,v)=>this.perf.noteOn(n,v,'ui'),onNoteOff:n=>this.perf.noteOff(n,'ui'),onAftertouch:(n,v)=>this.engine.post({t:'at',value:v})});
 
-  // ---- lower control surface: one continuous row of hardware sections ----
-  const main=addRow(p,'hp-main p3-main');
-  const lfo=addPanel(main,{title:'LFO',sub:'three modulators',className:'p3-lfo'});
-  for(let i=1;i<=3;i++){
-   const col=document.createElement('div');col.className='p3-col';lfo.body.appendChild(col);addLabel(col,'LFO '+i);
-   const primary=addRow(col,'p3-lfo-row');
-   k(primary,'lfo'+i+'Rate','Rate',{size:37,group:'LFO '+i});
-   k(primary,'lfo'+i+'Amount','Amount',{size:37,group:'LFO '+i});
-   s(primary,'lfo'+i+'Wave','Shape',['triangle','saw','reverseSaw','square','sampleHold'],{group:'LFO '+i,labels:['TRI','SAW','R.SAW','SQR','S&H']});
-   const secondary=addRow(col,'p3-lfo-row');
-   k(secondary,'lfo'+i+'Phase','Phase',{size:34,group:'LFO '+i});
-   k(secondary,'lfo'+i+'Slew','Slew',{size:34,group:'LFO '+i});
-   b(secondary,'lfo'+i+'Sync','Sync',{group:'LFO '+i});
-  }
+  // ---- Overture tray (below the chassis): program browser, sharing, wavetable loader and patch morph ----
+  const tray=document.createElement('div');tray.className='p3-tray';hw.stage.appendChild(tray);
+  const footer=document.createElement('div');footer.className='hp-footer p3-tray-programs';tray.appendChild(footer);
+  this.hwPresets=document.createElement('select');this.hwPresets.setAttribute('aria-label','Program');footer.appendChild(this.hwPresets);
+  this.hwPresets.addEventListener('change',()=>{clearCommunitySource();this.presets.load(this.hwPresets.value);});
+  const action=(label,fn)=>{const a=document.createElement('button');a.type='button';a.className='hp-action';a.textContent=label;a.addEventListener('click',fn);footer.appendChild(a);return a;};
+  action('Save program',()=>this.saveProgram());
+  createCommunityShareButton(footer,{instrumentId:'sequential-pro-3',className:'hp-action',getData:()=>clean(clone(this.patch)),getAudioOutput: () => this.engine.output,
+       getTitle:()=> 'Sequential Pro 3 program'});
+  const waveButton=document.createElement('label');waveButton.className='hp-action';waveButton.textContent='Load wavetable';
+  const waveInput=document.createElement('input');waveInput.type='file';waveInput.accept='.wav,audio/wav';waveButton.appendChild(waveInput);footer.appendChild(waveButton);
+  waveInput.addEventListener('change',async()=>{const file=waveInput.files?.[0];if(!file)return;try{if(!this.engine.ctx)throw new Error('Power on audio first.');const decoded=await this.engine.ctx.decodeAudioData(await file.arrayBuffer()),data=decoded.getChannelData(0);if(data.length<64||data.length>65536)throw new Error('Use a single-cycle WAV between 64 and 65,536 samples.');this.engine.post({t:'wavetable',data:Array.from(data)});this.hwDisplay.set('WAVETABLE LOADED','USER SINGLE CYCLE · BANK 32');}catch(e){this.hwDisplay.set('WAVETABLE FAILED',e.message);alert(e.message);}});
+  this.refreshHardwarePresetList=(selected='f:0')=>{this.hwPresets.replaceChildren();FACTORY.forEach((item,i)=>{const o=document.createElement('option');o.value='f:'+i;o.textContent=String(i+1)+' · '+item.name;this.hwPresets.appendChild(o);});this.store.items.forEach(item=>{const o=document.createElement('option');o.value='u:'+item.id;o.textContent='User · '+item.name;this.hwPresets.appendChild(o);});this.hwPresets.value=selected;this.updateOledStatus();};this.hwPresets.dataset.overturePresetSelector='true';
+   this.hwPresets.getCommunityPresetSelection=()=>{
+    const value=this.hwPresets.value;
+    if(value.startsWith('f:')){const index=Number(value.slice(2)),item=FACTORY[index];return item?{kind:'factory',index,value,name:item.name}:null;}
+    const item=this.store.get(value.slice(2));return item?{kind:'user',id:item.id,value,name:item.name}:null;
+   };
+   this.hwPresets.restoreCommunityPresetSelection=selection=>{
+    let index=Number.isInteger(selection.index)?selection.index:-1;
+    if(index<0||index>=FACTORY.length||(selection.name&&FACTORY[index]?.name!==selection.name))index=FACTORY.findIndex(item=>item.name===selection.name);
+    if(index<0)return false;
+    this.hwPresets.value='f:'+index;return true;
+   };
+  this.displayHardwarePreset=name=>{this.hwDisplay.set(name.toUpperCase(),'PRO 3 · PROGRAM');hw.program.textContent='PRO 3 · '+name;this.updateOledStatus();};
 
-  const oscBank=addPanel(main,{title:'Oscillators',sub:'two analog VCOs · wavetable oscillator',className:'p3-osc-bank'});
-  const oscCols=addRow(oscBank.body,'p3-osc-cols');
-  const osc=(n,title,waves)=>{
-   const col=document.createElement('div');col.className='p3-osc-col';oscCols.appendChild(col);
-   addLabel(col,title,'p3-osc-label');
-   s(col,'osc'+n+'Wave','Wave',waves,{group:'OSCILLATOR '+n,wide:true});
-   s(col,'osc'+n+'Octave','Octave',OCTAVES,{group:'OSCILLATOR '+n});
-   const knobs=addRow(col,'p3-osc-knobs');
-   return {body:knobs};
-  };
-  const o1=osc(1,'OSC 1',['saw','triangle','pulse']);
-  k(o1.body,'osc1Tune','Fine',{min:-7,max:7,step:.05,bipolar:true,size:37,group:'OSCILLATOR 1',fmt:v=>Number(v).toFixed(1)});
-  k(o1.body,'osc1Shape','Shape / PW',{size:37,group:'OSCILLATOR 1'});
-  k(o1.body,'osc1Slop','Slop',{size:37,group:'OSCILLATOR 1'});
-  k(o1.body,'osc1Glide','Glide',{size:37,group:'OSCILLATOR 1'});
-  const o2=osc(2,'OSC 2',['saw','triangle','pulse']);
-  k(o2.body,'osc2Tune','Fine',{min:-7,max:7,step:.05,bipolar:true,size:37,group:'OSCILLATOR 2',fmt:v=>Number(v).toFixed(1)});
-  k(o2.body,'osc2Shape','Shape / PW',{size:37,group:'OSCILLATOR 2'});
-  k(o2.body,'osc2Slop','Slop',{size:37,group:'OSCILLATOR 2'});
-  k(o2.body,'osc2Glide','Glide',{size:37,group:'OSCILLATOR 2'});
-  b(o2.body,'osc2Sync','Sync',{group:'OSCILLATOR 2'});
-  const o3=osc(3,'OSC 3',['sine','triangle','saw','pulse','superSaw','wavetable']);
-  k(o3.body,'osc3Shape','Wavetable',{step:1/31,size:37,group:'OSCILLATOR 3',fmt:v=>'Bank '+(Math.round(v*31)+1)});
-  k(o3.body,'osc3ShapeMod','Morph',{size:37,group:'OSCILLATOR 3'});
-  k(o3.body,'osc3Tune','Fine',{min:-7,max:7,step:.05,bipolar:true,size:37,group:'OSCILLATOR 3',fmt:v=>Number(v).toFixed(1)});
-  k(o3.body,'osc3Glide','Glide',{size:37,group:'OSCILLATOR 3'});
-
-  const mix=addPanel(main,{title:'Mixer',sub:'oscillator levels',className:'p3-mixer'});
-  k(mix.body,'osc1Level','OSC 1',{size:35,group:'MIXER'});
-  k(mix.body,'osc2Level','OSC 2',{size:35,group:'MIXER'});
-  k(mix.body,'osc3Level','OSC 3',{size:35,group:'MIXER'});
-  k(mix.body,'externalLevel','EXT AUDIO',{size:35,group:'MIXER'});
-  k(mix.body,'noiseLevel','NOISE',{size:35,group:'MIXER'});
-
-  const fl=addPanel(main,{title:'Filter',sub:'three selectable filter designs',className:'p3-filter'});
-  s(fl.body,'filterType','Model',['prophet6','ladder','stateVariable'],{group:'FILTER',wide:true,labels:['Prophet-6','Ladder','State variable']});
-  b(fl.body,'filterBp','Band pass',{group:'FILTER'});
-  k(fl.body,'filterCutoff','Cutoff',{step:.005,size:60,group:'FILTER',accent:true});
-  k(fl.body,'resonance','Resonance',{step:.005,size:42,group:'FILTER'});
-  k(fl.body,'filterDrive','Drive',{size:42,group:'FILTER'});
-  k(fl.body,'filterEnvAmount','Env amount',{size:42,group:'FILTER'});
-  k(fl.body,'filterKeyTrack','Key track',{size:42,group:'FILTER'});
-  k(fl.body,'filterState','LP · notch · HP',{size:42,group:'FILTER'});
-
-  const env=addPanel(main,{title:'Envelopes',sub:'auxiliary · filter · amplifier · auxiliary 2',className:'p3-env'});
-  [['aux1','AUX 1'],['filter','FILTER'],['amp','AMP'],['aux2','AUX 2']].forEach(([prefix,label])=>{
-   const row=addRow(env.body,'p3-env-col');
-   addLabel(row,label,'p3-env-row-label');
-   const controls=addRow(row,'p3-env-controls');
-   [['Delay','DLY'],['Attack','ATK'],['Decay','DEC'],['Sustain','SUS'],['Release','REL']].forEach(([suffix,short])=>k(controls,prefix+suffix,short,{size:34,group:label}));
-   b(controls,prefix+'Loop','Loop',{group:label});
-  });
-
-  const fb=addPanel(main,{title:'Tuned feedback',sub:'resonant delay path',className:'p3-feedback'});
-  k(fb.body,'feedbackAmount','Amount',{min:-1,max:.96,step:.005,bipolar:true,size:38,group:'TUNED FEEDBACK'});
-  k(fb.body,'feedbackTune','Tuning',{min:0,max:48,step:1,size:38,group:'TUNED FEEDBACK',fmt:v=>String(Math.round(v))+' st'});
-  b(fb.body,'feedbackGrunge','Grunge',{group:'TUNED FEEDBACK'});
-
-  // Full-width, centered morph bay: program capture switches sit before the blend control.
-  const utility=addRow(p,'p3-utility');
-  const morph=addPanel(utility,{title:'Patch morph',sub:'blend two program states',className:'p3-morph'});
+  const morph=addPanel(tray,{title:'Patch morph',className:'p3-morph'});
   const mr=addRow(morph.body,'hp-row-tight p3-morph-actions');
   const setA=addButton(mr,{label:'Store A',toggle:false,led:'amber',group:'MORPH',onChange:()=>{this.morphA=clone(this.patch);this.display.set('MORPH A STORED','PATCH MORPH');}});
   const setB=addButton(mr,{label:'Store B',toggle:false,led:'amber',group:'MORPH',onChange:()=>{this.morphB=clone(this.patch);this.display.set('MORPH B STORED','PATCH MORPH');}});
@@ -307,40 +378,6 @@ class Pro3App{
   const setMorphMidiValue=morphInput._oiMidi.set;
   morphInput._oiMidi.set=value=>{setMorphMidiValue(value);updateMorphFill(value);};
   this.hwControls.all.push(this.hwMorph);
-
-  // ---- performance and keybed ----
-  const play=addRow(p,'hp-play');
-  const wheels=document.createElement('div');wheels.className='hp-wheels';play.appendChild(wheels);
-  const pitch=addWheel(wheels,{label:'Pitch',min:-1,max:1,value:0,spring:true,onChange:v=>this.engine.post({t:'bend',value:v}),midiId:'PRO3:Pitch Bend'});
-  const modw=addWheel(wheels,{label:'Mod',value:0,onChange:v=>this.engine.post({t:'mod',value:v}),midiId:'PRO3:Mod Wheel'});
-  const touch=addTouchStrip(wheels,{label:'Touch',onChange:v=>{this.patch.touch=v;this.engine.post({t:'touch',value:v});}});
-  this.hwControls.all.push(pitch,modw,touch);
-  this.hwKeyboard=addKeyboard(play,{firstNote:36,count:37,keyColor:'amber',onNoteOn:(n,v)=>this.perf.noteOn(n,v,'ui'),onNoteOff:n=>this.perf.noteOff(n,'ui'),onAftertouch:(n,v)=>this.engine.post({t:'at',value:v})});
-
-  // ---- program memory ----
-  const footer=document.createElement('div');footer.className='hp-footer';p.appendChild(footer);
-  this.hwPresets=document.createElement('select');this.hwPresets.setAttribute('aria-label','Program');footer.appendChild(this.hwPresets);
-  this.hwPresets.addEventListener('change',()=>{clearCommunitySource();this.presets.load(this.hwPresets.value);});
-  const action=(label,fn)=>{const a=document.createElement('button');a.type='button';a.className='hp-action';a.textContent=label;a.addEventListener('click',fn);footer.appendChild(a);return a;};
-  action('Save program',()=>{const name=prompt('Name this Pro 3 program','My Pro 3 Program');if(name===null)return;try{const item=this.store.save(name,clone(this.patch));this.refreshHardwarePresetList('u:'+item.id);this.hwDisplay.set(item.name.toUpperCase(),'USER PROGRAM SAVED');}catch(e){alert(e.message);}});
-  createCommunityShareButton(footer,{instrumentId:'sequential-pro-3',className:'hp-action',getData:()=>clean(clone(this.patch)),getAudioOutput: () => this.engine.output,
-       getTitle:()=> 'Sequential Pro 3 program'});
-  const waveButton=document.createElement('label');waveButton.className='hp-action';waveButton.textContent='Load wavetable';
-  const waveInput=document.createElement('input');waveInput.type='file';waveInput.accept='.wav,audio/wav';waveButton.appendChild(waveInput);footer.appendChild(waveButton);
-  waveInput.addEventListener('change',async()=>{const file=waveInput.files?.[0];if(!file)return;try{if(!this.engine.ctx)throw new Error('Power on audio first.');const decoded=await this.engine.ctx.decodeAudioData(await file.arrayBuffer()),data=decoded.getChannelData(0);if(data.length<64||data.length>65536)throw new Error('Use a single-cycle WAV between 64 and 65,536 samples.');this.engine.post({t:'wavetable',data:Array.from(data)});this.hwDisplay.set('WAVETABLE LOADED','USER SINGLE CYCLE · BANK 32');}catch(e){this.hwDisplay.set('WAVETABLE FAILED',e.message);alert(e.message);}});
-  this.refreshHardwarePresetList=(selected='f:0')=>{this.hwPresets.replaceChildren();FACTORY.forEach((item,i)=>{const o=document.createElement('option');o.value='f:'+i;o.textContent=String(i+1)+' · '+item.name;this.hwPresets.appendChild(o);});this.store.items.forEach(item=>{const o=document.createElement('option');o.value='u:'+item.id;o.textContent='User · '+item.name;this.hwPresets.appendChild(o);});this.hwPresets.value=selected;};this.hwPresets.dataset.overturePresetSelector='true';
-   this.hwPresets.getCommunityPresetSelection=()=>{
-    const value=this.hwPresets.value;
-    if(value.startsWith('f:')){const index=Number(value.slice(2)),item=FACTORY[index];return item?{kind:'factory',index,value,name:item.name}:null;}
-    const item=this.store.get(value.slice(2));return item?{kind:'user',id:item.id,value,name:item.name}:null;
-   };
-   this.hwPresets.restoreCommunityPresetSelection=selection=>{
-    let index=Number.isInteger(selection.index)?selection.index:-1;
-    if(index<0||index>=FACTORY.length||(selection.name&&FACTORY[index]?.name!==selection.name))index=FACTORY.findIndex(item=>item.name===selection.name);
-    if(index<0)return false;
-    this.hwPresets.value='f:'+index;return true;
-   };
-  this.displayHardwarePreset=name=>{this.hwDisplay.set(name.toUpperCase(),'PRO 3 · PROGRAM');hw.program.textContent='PRO 3 · '+name;};
 
   // ---- modulation matrix dialog ----
   this.matrixDialog=document.createElement('dialog');this.matrixDialog.className='hp-dialog p3-matrix-dialog';
@@ -366,7 +403,7 @@ class Pro3App{
    this.hwControls.buttons.forEach(({key,control})=>{if(this.patch[key]!==undefined)control.setValue(this.patch[key],true);});
    this.hwControls.selects.forEach(({key,control})=>control.setValue(this.patch[key]));
    this.seqPage=Math.max(0,['A','B','C','D'].indexOf(this.patch.seqPhrase||'A'));
-   this.renderSteps();this.refreshMatrix?.();
+   this.renderSteps();this.refreshMatrix?.();this.updateOledStatus();
   };
   this.refreshHardwarePresetList('f:0');this.syncHardware();
   if(!this._hardwareMidiCleanup)this._hardwareMidiCleanup=registerMidiTargetProvider(()=>this.hwControls.all.map(control=>{
