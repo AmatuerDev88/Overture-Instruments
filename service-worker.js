@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v178';
+const CACHE = 'overture-shell-v179';
 const APP_SHELL = [
   '/account',
   '/login',
@@ -43,7 +43,7 @@ const APP_SHELL = [
   '/css/hohner-d6.css?v=20261106-audio-r1',
   '/css/hardware-panel.css',
   '/css/sequential-pro-3.css?v=20261215-pro3-faceplate-r1',
-  '/js/sequential-pro-3.js?v=20261215-pro3-faceplate-r1',
+  '/js/sequential-pro-3.js?v=20261216-sequencer-record-r1',
   '/css/udo-super-8.css?v=20261119-lfo-brand-r1',
   '/css/ob-xa.css?v=20261123-hardware-panel-r1',
   '/css/library.css?v=20261117-amber-signal-r1',
@@ -190,7 +190,6 @@ const APP_SHELL = [
   '/js/omni/templates.js',
   '/js/omni/templates.js?v=20261104-sem-mellotron',
   '/js/prophet10.js',
-  '/js/sequential-pro-3.js?v=20261112-audio-r3',
   '/js/udo-super-8.js?v=20261125-pulse-width-r1',
   '/js/roland-juno-106.js',
   '/js/roland-tr-808.js',
@@ -213,6 +212,7 @@ const APP_SHELL = [
   '/js/shared/pwa.js',
   '/js/shared/hardwarePanel.js',
   '/js/shared/pro3Panel.js',
+  '/js/shared/pro3Sequencer.js',
   '/js/shared/site-nav.js',
   '/js/shared/site-theme.js',
   '/js/shared/workletEngine.js',
