@@ -5,6 +5,7 @@ import { registerMidiTargetProvider } from './shared/midiMap.js';
 import { createHardwareSurface,addPanel,addRow,addLabel,addFader,addButton,addSlider,addKeyboard,addWheel } from './shared/hardwarePanel.js';
 import { addPro3Knob,addPro3Stepper,addPro3Encoder,addPro3Choice,addPro3Touch,addPro3Oled } from './shared/pro3Panel.js';
 import { PRO3_PRESETS } from './data/pro3Presets.js';
+import { quantizePro3Step, recordPro3Note } from './shared/pro3Sequencer.js';
 import { consumeCommunityInstrumentPreset, createCommunityShareButton, clearCommunitySource } from './shared/communityPreset.js';
 
 const NOTES=Array.from({length:37},(_,i)=>{const n=36+i;return ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][n%12]+(Math.floor(n/12)-1);});
@@ -90,7 +91,70 @@ class Pro3App{
   const community=consumeCommunityInstrumentPreset('sequential-pro-3',clean);
   if(community){this.patch=community.data;this.refresh();this.displayHardwarePreset(community.title);this.refreshHardwarePresetList(this.hwPresets?.value||'f:0');}
  }
- set(k,v){this.patch[k]=v;this.engine.post({t:'param',key:k,value:v});if(k==='mode')this.updateOledStatus?.();}
+ set(k,v){
+  this.patch[k]=v;
+  this.engine.post({t:'param',key:k,value:v});
+  if(k==='seqRecord')this.updateSequencerRecording(!!v);
+  if(k==='seqEnabled'&&!v&&this.patch.seqRecord){
+   this.patch.seqRecord=false;
+   this.engine.post({t:'param',key:'seqRecord',value:false});
+   this.hwRecord?.setValue(false,true);
+   this.updateSequencerRecording(false);
+  }
+  if(k==='mode')this.updateOledStatus?.();
+ }
+ updateSequencerRecording(armed){
+  if(!armed){
+   this.seqRecordStartedAt=null;
+   this.hwDisplay?.set('SEQUENCER READY','RECORDING OFF');
+   return;
+  }
+  const context=this.engine.ctx;
+  if(!this.engine.started||!context||context.state!=='running'){
+   this.patch.seqRecord=false;
+   this.engine.post({t:'param',key:'seqRecord',value:false});
+   this.hwRecord?.setValue(false,true);
+   this.hwDisplay?.set('POWER ON TO RECORD','START AUDIO BEFORE RECORDING');
+   return;
+  }
+  const track=Math.round(Number(this.patch.seqTrack)||0);
+  if(track<0||track>2){
+   this.patch.seqRecord=false;
+   this.engine.post({t:'param',key:'seqRecord',value:false});
+   this.hwRecord?.setValue(false,true);
+   this.hwDisplay?.set('SELECT NOTE TRACK','TRACKS 1-3 RECORD NOTES');
+   return;
+  }
+  if(!this.patch.seqEnabled){
+   this.patch.seqEnabled=true;
+   this.engine.post({t:'param',key:'seqEnabled',value:true});
+   this.hwSeqPlay?.setValue(true,true);
+   this.seqTransportStartedAt=context.currentTime;
+   this.engine.post({t:'transport',play:true});
+  }else if(!Number.isFinite(this.seqTransportStartedAt)){
+   this.seqTransportStartedAt=context.currentTime;
+  }
+  this.seqRecordStartedAt=this.seqTransportStartedAt;
+  this.hwDisplay?.set('RECORD ARMED','TRACK '+(track+1)+' · PLAY TO CAPTURE');
+ }
+ recordSequencerNote(note){
+  if(!this.patch.seqRecord||!this.engine.started||!this.engine.ctx)return false;
+  const context=this.engine.ctx;
+  if(!Number.isFinite(this.seqRecordStartedAt)||!Number.isFinite(context.currentTime))return false;
+  const track=Math.round(Number(this.patch.seqTrack)||0);
+  if(track<0||track>2)return false;
+  const step=quantizePro3Step(context.currentTime-this.seqRecordStartedAt,{
+   tempo:this.patch.bpm,
+   swing:this.patch.seqSwing,
+   length:this.patch.seqLength,
+   mode:this.patch.seqMode
+  });
+  if(!recordPro3Note(this.patch.seqTracks,track,step,note))return false;
+  this.postSequence();
+  if(this.seqPage===Math.floor(step/16))this.renderSteps();
+  this.hwDisplay?.peek('NOTE RECORDED','TRACK '+(track+1)+' · STEP '+(step+1));
+  return true;
+ }
  postPatch(){this.engine.post({t:'patch',patch:this.patch});}
  loadProgram(id){
   const key=String(id||'f:0');let item=null;
@@ -138,9 +202,9 @@ class Pro3App{
  }
  buildPerformance(){
   this.perf=performance(this.shell,{notes:NOTES,octaves:3,startOctave:2,wheels:false,started:()=>this.engine.started,midiStatusEl:this.midi,extraComputerKeys:{']':18,'\\':20},handlers:{
-   noteOn:(n,v)=>{this.hwKeyboard?.setActive(n,true);this.engine.noteOn(n,v);},noteOff:n=>{this.hwKeyboard?.setActive(n,false);this.engine.noteOff(n);},bend:v=>this.engine.setPitchBend(v),mod:v=>this.engine.setModWheel(v),
+   noteOn:(n,v)=>{this.hwKeyboard?.setActive(n,true);this.recordSequencerNote(n);this.engine.noteOn(n,v);},noteOff:n=>{this.hwKeyboard?.setActive(n,false);this.engine.noteOff(n);},bend:v=>this.engine.setPitchBend(v),mod:v=>this.engine.setModWheel(v),
    aftertouch:v=>this.engine.setAftertouch(v),sustain:d=>this.engine.setSustain(d),allOff:()=>this.engine.allNotesOff(),
-   program:p=>this.presets.load('f:'+(p%FACTORY.length)),clock:()=>this.engine.post({t:'clock'}),start:()=>this.engine.post({t:'transport',play:true}),continue:()=>this.engine.post({t:'transport',play:true}),stop:()=>this.engine.post({t:'transport',play:false}),cc:(cc,v)=>{if(cc===7){this.set('volume',v/127);this.syncHardware();}if(cc===74){this.set('filterCutoff',v/127);this.syncHardware();}}
+   program:p=>this.presets.load('f:'+(p%FACTORY.length)),clock:()=>this.engine.post({t:'clock'}),start:()=>{this.seqTransportStartedAt=this.engine.ctx?.currentTime??null;this.engine.post({t:'transport',play:true});},continue:()=>{this.seqTransportStartedAt=this.engine.ctx?.currentTime??null;this.engine.post({t:'transport',play:true});},stop:()=>{this.seqTransportStartedAt=null;this.engine.post({t:'transport',play:false});if(this.patch.seqRecord)this.set('seqRecord',false);},cc:(cc,v)=>{if(cc===7){this.set('volume',v/127);this.syncHardware();}if(cc===74){this.set('filterCutoff',v/127);this.syncHardware();}}
   }});
  }
  refresh(){this.postPatch();this.syncHardware();}
@@ -313,12 +377,15 @@ class Pro3App{
   k(seqTop,'bpm','Tempo',{min:30,max:260,step:1,size:40,group:'SEQUENCER',fmt:v=>String(Math.round(v))});
   k(seqTop,'seqSwing','Swing',{size:38,group:'SEQUENCER'});
   k(seqTop,'seqGate','Gate',{size:38,group:'SEQUENCER'});
-  b(seqTop,'seqEnabled','Play',{group:'SEQUENCER',led:'green'});
-  b(seqTop,'seqRecord','Record',{group:'SEQUENCER'});
+  this.hwSeqPlay=b(seqTop,'seqEnabled','Play',{group:'SEQUENCER',led:'green'});
+  this.hwRecord=b(seqTop,'seqRecord','Record',{group:'SEQUENCER'});
   const steps=document.createElement('div');steps.className='p3-steps';seq.body.appendChild(steps);this.hwSteps=[];
   for(let i=0;i<16;i++){const c=addButton(steps,{label:String(i+1),value:false,led:'red',midiId:'PRO3:SEQ:STEP:'+i,group:'SEQUENCER',onChange:()=>this.toggleStep(i)});this.hwSteps.push(c);this.hwControls.all.push(c);}
-  const playBtn=this.hwControls.buttons.find(x=>x.key==='seqEnabled').control;
-  playBtn.el.addEventListener('click',()=>this.engine.post({t:'transport',play:this.patch.seqEnabled}));
+  this.hwSeqPlay.el.addEventListener('click',()=>{
+   const playing=this.patch.seqEnabled;
+   this.seqTransportStartedAt=playing&&this.engine.ctx?this.engine.ctx.currentTime:null;
+   this.engine.post({t:'transport',play:playing});
+  });
 
   // ---- performance controllers and keybed ----
   const play=addRow(p,'hp-play p3-play');
