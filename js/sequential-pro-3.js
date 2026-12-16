@@ -115,6 +115,7 @@ class Pro3App{
   const context=this.engine.ctx;
   if(!this.engine.started||!context||context.state!=='running'){
    this.patch.seqRecord=false;
+   this.seqRecordStartedAt=null;
    this.engine.post({t:'param',key:'seqRecord',value:false});
    this.hwRecord?.setValue(false,true);
    this.hwDisplay?.set('POWER ON TO RECORD','START AUDIO BEFORE RECORDING');
@@ -123,6 +124,7 @@ class Pro3App{
   const track=Math.round(Number(this.patch.seqTrack)||0);
   if(track<0||track>2){
    this.patch.seqRecord=false;
+   this.seqRecordStartedAt=null;
    this.engine.post({t:'param',key:'seqRecord',value:false});
    this.hwRecord?.setValue(false,true);
    this.hwDisplay?.set('SELECT NOTE TRACK','TRACKS 1-3 RECORD NOTES');
@@ -130,6 +132,7 @@ class Pro3App{
   }
   if(track>0&&this.patch.mode!=='paraphonic'){
    this.patch.seqRecord=false;
+   this.seqRecordStartedAt=null;
    this.engine.post({t:'param',key:'seqRecord',value:false});
    this.hwRecord?.setValue(false,true);
    this.hwDisplay?.set('PARAPHONIC MODE REQUIRED','TRACKS 2-3 NEED PARAPHONIC');
@@ -143,6 +146,7 @@ class Pro3App{
    this.engine.post({t:'transport',play:true});
   }else if(!Number.isFinite(this.seqTransportStartedAt)){
    this.seqTransportStartedAt=context.currentTime;
+   this.engine.post({t:'transport',play:true});
   }
   this.seqRecordStartedAt=this.seqTransportStartedAt;
   this.hwDisplay?.set('RECORD ARMED','TRACK '+(track+1)+' · PLAY TO CAPTURE');
@@ -150,7 +154,7 @@ class Pro3App{
  recordSequencerNote(note){
   if(!this.patch.seqRecord||!this.engine.started||!this.engine.ctx)return false;
   const context=this.engine.ctx;
-  if(!Number.isFinite(this.seqRecordStartedAt)||!Number.isFinite(context.currentTime))return false;
+  if(context.state!=='running'||!Number.isFinite(this.seqRecordStartedAt)||!Number.isFinite(context.currentTime))return false;
   const track=Math.round(Number(this.patch.seqTrack)||0);
   if(track<0||track>2||(track>0&&this.patch.mode!=='paraphonic'))return false;
   const step=quantizePro3Step(context.currentTime-this.seqRecordStartedAt,{
