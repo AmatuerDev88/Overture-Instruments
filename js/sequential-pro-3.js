@@ -462,20 +462,36 @@ class Pro3App{
 
   // ---- modulation matrix dialog ----
   this.matrixDialog=document.createElement('dialog');this.matrixDialog.className='hp-dialog p3-matrix-dialog';
-  this.matrixDialog.innerHTML='<form method="dialog"><header><strong>MODULATION MATRIX · 32 ROUTES</strong><button aria-label="Close">×</button></header><p>Each route sends a source to a destination. Depth is bipolar: negative values invert the modulation.</p><div class="p3-matrix"></div></form>';
+  this.matrixDialog.innerHTML='<form method="dialog"><header class="p3-matrix-header"><div class="p3-matrix-heading"><span class="p3-matrix-eyebrow">SEQUENTIAL · PRO 3</span><strong>MODULATION MATRIX</strong><small>32 ROUTES · LIVE PATCH ROUTING</small></div><button type="submit" class="p3-matrix-close" aria-label="Close modulation matrix">×</button></header><div class="p3-matrix-intro"><p>Connect a modulation source to a destination and set its depth. Positive values increase the destination; negative values invert the modulation.</p><span class="p3-matrix-live">LIVE EDITING</span></div><div class="p3-matrix-content"><div class="p3-matrix-columns" aria-hidden="true"><span>ROUTE</span><span>SOURCE</span><span>DESTINATION</span><span>DEPTH</span></div><div class="p3-matrix"></div></div><footer class="p3-matrix-footer"><span>NEGATIVE DEPTH INVERTS MODULATION · 0.00 DISABLES A ROUTE</span><span>CHANGES APPLY IMMEDIATELY</span></footer></form>';
   const rowsEl=this.matrixDialog.querySelector('.p3-matrix');this.matrixRows=[];
+  const renderDepth=(row,value)=>{
+   const depth=Math.max(-1,Math.min(1,Number(value)||0));
+   const position=(depth+1)/2;
+   row.amount.style.setProperty('--p3-slider-start',(Math.min(.5,position)*100)+'%');
+   row.amount.style.setProperty('--p3-slider-end',(Math.max(.5,position)*100)+'%');
+   const text=(depth>0?'+':'')+depth.toFixed(2);
+   row.val.value=text;row.val.textContent=text;
+  };
   for(let i=0;i<32;i++){
-   const route=document.createElement('div');route.className='p3-route';
-   const num=document.createElement('strong');num.textContent=String(i+1);
-   const src=document.createElement('select');SOURCES.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;src.appendChild(o);});src.setAttribute('aria-label','Route '+(i+1)+' source');
-   const dst=document.createElement('select');DESTS.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;dst.appendChild(o);});dst.setAttribute('aria-label','Route '+(i+1)+' destination');
-   const amount=document.createElement('input');amount.type='range';amount.min='-1';amount.max='1';amount.step='.01';amount.setAttribute('aria-label','Route '+(i+1)+' depth');
-   const val=document.createElement('output');
-   const update=()=>{this.patch.modRoutes[i]={source:src.value,destination:dst.value,amount:Number(amount.value)};val.value=Number(amount.value).toFixed(2);this.postPatch();};
+   const route=document.createElement('div');route.className='p3-route';route.dataset.route=String(i+1);
+   const num=document.createElement('strong');num.className='p3-route-number';num.textContent=String(i+1);
+   const srcField=document.createElement('label');srcField.className='p3-route-field p3-route-source';
+   const srcCaption=document.createElement('span');srcCaption.className='p3-route-field-label';srcCaption.textContent='SOURCE';
+   const src=document.createElement('select');SOURCES.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;src.appendChild(o);});src.setAttribute('aria-label','Route '+(i+1)+' source');src.className='p3-matrix-select';srcField.append(srcCaption,src);
+   const dstField=document.createElement('label');dstField.className='p3-route-field p3-route-destination';
+   const dstCaption=document.createElement('span');dstCaption.className='p3-route-field-label';dstCaption.textContent='DESTINATION';
+   const dst=document.createElement('select');DESTS.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;dst.appendChild(o);});dst.setAttribute('aria-label','Route '+(i+1)+' destination');dst.className='p3-matrix-select';dstField.append(dstCaption,dst);
+   const depthField=document.createElement('div');depthField.className='p3-route-field p3-route-depth';
+   const depthCaption=document.createElement('span');depthCaption.className='p3-route-field-label';depthCaption.textContent='DEPTH';
+   const depthControls=document.createElement('div');depthControls.className='p3-route-depth-controls';
+   const amount=document.createElement('input');amount.type='range';amount.min='-1';amount.max='1';amount.step='.01';amount.setAttribute('aria-label','Route '+(i+1)+' depth');amount.className='p3-overture-slider';
+   const val=document.createElement('output');val.className='p3-route-value';val.setAttribute('aria-live','off');
+   depthControls.append(amount,val);depthField.append(depthCaption,depthControls);
+   const update=()=>{const depth=Number(amount.value);this.patch.modRoutes[i]={source:src.value,destination:dst.value,amount:depth};renderDepth({amount,val},depth);this.postPatch();};
    src.addEventListener('change',update);dst.addEventListener('change',update);amount.addEventListener('input',update);
-   route.append(num,src,dst,amount,val);rowsEl.appendChild(route);this.matrixRows.push({src,dst,amount,val});
+   route.append(num,srcField,dstField,depthField);rowsEl.appendChild(route);this.matrixRows.push({src,dst,amount,val});
   }
-  this.refreshMatrix=()=>this.matrixRows.forEach((row,i)=>{const r=this.patch.modRoutes[i];row.src.value=r.source;row.dst.value=r.destination;row.amount.value=String(r.amount);row.val.value=Number(r.amount).toFixed(2);});
+  this.refreshMatrix=()=>this.matrixRows.forEach((row,i)=>{const r=this.patch.modRoutes[i];row.src.value=r.source;row.dst.value=r.destination;row.amount.value=String(r.amount);renderDepth(row,r.amount);});
   document.body.appendChild(this.matrixDialog);
 
   this.syncHardware=()=>{
