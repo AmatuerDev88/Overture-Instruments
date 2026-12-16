@@ -41,4 +41,11 @@ test('Sequential Pro 3 performance handlers route keyboard and MIDI note-ons to 
   assert.match(source, /this\.hwRecord=b\(seqTop,'seqRecord','Record'/);
   assert.match(source, /updateSequencerRecording\(!!v\)/);
   assert.match(source, /quantizePro3Step\(context\.currentTime-this\.seqRecordStartedAt/);
+  assert.match(source, /track>0&&this\.patch\.mode!=='paraphonic'/);
+
+  const processor = await readFile(fileURLToPath(new URL('../js/engine/Pro3Processor.js', import.meta.url)), 'utf8');
+  assert.match(processor, /this\.seqTrackNotes=\[-1,-1\]/);
+  assert.match(processor, /releaseSequencerTrackNotes\(\)/);
+  assert.match(processor, /const period=mode==="forwardReverse"&&len>1\?len\*2-2:len/);
+  assert.match(processor, /this\.seqStep=\(this\.seqStep\+1\)%period/);
 });
