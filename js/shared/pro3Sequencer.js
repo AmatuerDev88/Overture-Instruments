@@ -15,8 +15,9 @@ export function quantizePro3Step(elapsedSeconds, {
   const bpm = clamp(tempo, 30, 260);
   const count = Math.round(clamp(length, 1, 64));
   const swingAmount = clamp(swing, 0, 1) * 0.42;
+  const clockCount = mode === 'forwardReverse' && count > 1 ? count * 2 - 2 : count;
   const quarterNote = 60 / bpm;
-  const durations = Array.from({ length: count }, (_, index) =>
+  const durations = Array.from({ length: clockCount }, (_, index) =>
     quarterNote / (index % 2 ? 1 - swingAmount : 1 + swingAmount));
   const cycleDuration = durations.reduce((sum, duration) => sum + duration, 0);
   const elapsed = Math.max(0, Number(elapsedSeconds));
@@ -37,6 +38,7 @@ export function quantizePro3Step(elapsedSeconds, {
   });
 
   if (mode === 'reverse') return count - 1 - step;
+  if (mode === 'forwardReverse' && count > 1 && step >= count) return clockCount - step;
   return step;
 }
 
