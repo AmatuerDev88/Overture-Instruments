@@ -50,7 +50,8 @@ export function recordPro3Note(tracks, trackIndex, stepIndex, note) {
   const track = Math.round(Number(trackIndex));
   const step = Math.round(Number(stepIndex));
   const pitch = Number(note);
-  if (!Array.isArray(tracks) || track < 0 || track > 2 || step < 0 || step > 63
+  if (!Number.isInteger(track) || !Number.isInteger(step)
+    || !Array.isArray(tracks) || track < 0 || track > 2 || step < 0 || step > 63
     || !Array.isArray(tracks[track]) || step >= tracks[track].length
     || !Number.isFinite(pitch)) return false;
 
