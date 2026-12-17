@@ -212,9 +212,9 @@ export function addS8Octave(parent,{label='Octave',onStep=()=>{}}){
  const cap=node('i','s8-octave-thumb-cap',thumb);
  node('span','s8-print',wrap,label);
  let level=0;
- const render=()=>{const valid=level>=-2&&level<=2;thumb.style.transform='translateX('+((valid?level:0)*100)+'%)';thumb.classList.toggle('is-invalid',!valid);bulbs.forEach((b,i)=>b.classList.toggle('is-on',valid&&i===level+2));};
- const step=dir=>{if(!dir)return;onStep(dir);level=Math.max(-2,Math.min(2,level+dir));render();};
- const chooseAt=e=>{const r=track.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/(r.width||1)));const target=Math.round(x*4)-2;const delta=target-level;if(delta)onStep(Math.sign(delta));level=Math.max(-2,Math.min(2,target));render();};
+ const render=()=>{const valid=level>=-2&&level<=2;thumb.style.left=((valid?(level+2)/4:.5)*100)+'%';thumb.classList.toggle('is-invalid',!valid);bulbs.forEach((b,i)=>b.classList.toggle('is-on',valid&&i===level+2));};
+ const step=dir=>{if(!dir)return;const current=level>=-2&&level<=2?level:0;onStep(dir);level=Math.max(-2,Math.min(2,current+dir));render();};
+ const chooseAt=e=>{const r=track.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/(r.width||1)));const target=Math.round(x*4)-2,current=level>=-2&&level<=2?level:0,delta=target-current;for(let i=0;i<Math.abs(delta);i++)onStep(Math.sign(delta));level=target;render();};
  rail.addEventListener('click',chooseAt);
  wrap.tabIndex=0;wrap.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight'){step(1);e.preventDefault();}if(e.key==='ArrowDown'||e.key==='ArrowLeft'){step(-1);e.preventDefault();}if(e.key==='Home'){const d=-2-level;if(d)onStep(Math.sign(d));level=-2;render();e.preventDefault();}if(e.key==='End'){const d=2-level;if(d)onStep(Math.sign(d));level=2;render();e.preventDefault();}});
  render();
