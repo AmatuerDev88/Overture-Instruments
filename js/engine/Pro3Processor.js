@@ -133,12 +133,20 @@ class Pro3Processor extends AudioWorkletProcessor{
    if(s<0||d===undefined||!a)continue;this.routeSrc.push(s);this.routeDst.push(d);this.routeAmt.push(a);
   }
  }
+ setUserWavetable(values){
+  if(!values||values.length<64||values.length>65536){this.userTable=null;return;}
+  const table=Float32Array.from(values);let peak=0;
+  for(const sample of table)peak=Math.max(peak,Math.abs(sample));
+  if(peak>0)for(let i=0;i<table.length;i++)table[i]/=peak;
+  this.userTable=table;
+ }
  message(m){
     if (m?.t === '__preview_flush') { this.port.postMessage({ t: '__preview_flush_ack', id: m.id }); return; }
 
   if((m.t==="noteOn"||m.t==="noteOff")&&Number.isFinite(m.frame)&&m.frame>currentFrame){this.scheduled.push(m);this.scheduled.sort((a,b)=>a.frame-b.frame);return;}
   if(m.t==="patch"){
    this.p={...DEFAULT,...m.patch};this.p.seqTracks=m.patch.seqTracks||DEFAULT.seqTracks;this.p.seqDestinations=m.patch.seqDestinations||DEFAULT.seqDestinations;this.p.modRoutes=m.patch.modRoutes||[];
+   this.setUserWavetable(this.p.userWavetable);
    if(Number(this.p.feedbackTune)<=1)this.p.feedbackTune=Number(this.p.feedbackTune||0)*48;
    this.lfos.forEach(l=>{l.paramPhase=null;});this.parseRoutes();
    return;
@@ -163,7 +171,7 @@ class Pro3Processor extends AudioWorkletProcessor{
   else if(m.t==="sequence"){this.p.seqTracks=m.tracks||this.p.seqTracks;this.p.seqDestinations=m.destinations||this.p.seqDestinations;this.p.seqLength=m.length||this.p.seqLength;}
   else if(m.t==="transport"){this.seqRunning=!!m.play;this.seqStep=0;this.seqPhase=0;this.arpPhase=0;this.arpStep=0;if(!this.seqRunning){if(this.seqNote>=0){this.noteOffArp(this.seqNote);this.seqNote=-1;}this.releaseSequencerTrackNotes();}}
   else if(m.t==="clock"){this.externalClock=(this.externalClock+1)%24;if(this.externalClock===0){this.seqPhase=1;this.arpPhase=1;}}
-  else if(m.t==="wavetable"){if(m.data&&m.data.length>=64){const data=new Float32Array(m.data);let peak=0;for(const x of data)peak=Math.max(peak,Math.abs(x));if(peak>0)for(let i=0;i<data.length;i++)data[i]/=peak;this.userTable=data;}}
+  else if(m.t==="wavetable")this.setUserWavetable(m.data);
   else if(m.t==="feedbackClear"){this.fb.fill(0);this.fbLp=0;}
   else if(m.t==="panic"){this.held.clear();this.seqTrackNotes=[-1,-1];this.voices.forEach(v=>{v.gate=false;v.ampEnv.gate=false;});Object.values(this.envs).forEach(e=>{e.gate=false;e.stage="release";});}
  }
