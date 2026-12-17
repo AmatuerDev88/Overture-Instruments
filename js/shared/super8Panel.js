@@ -140,7 +140,28 @@ export function addS8Toggle(parent,{label,print,options,optionLabels,value,onCha
  const n=options.length,wrap=node('div','s8-toggle'+(n===2?' is-two':''),parent);
  wrap.tabIndex=0;wrap.setAttribute('role','slider');wrap.setAttribute('aria-label',label);wrap.setAttribute('aria-valuemin','0');wrap.setAttribute('aria-valuemax',String(n-1));
  const body=node('div','s8-toggle-body',wrap),lever=node('div','s8-toggle-lever',body);
- lever.innerHTML='<svg viewBox="0 0 40 70" class="s8-toggle-art" aria-hidden="true"><ellipse cx="20" cy="35" rx="15" ry="8" class="s8-toggle-nut"/><g class="s8-toggle-stem"><rect x="17.5" y="35" width="5" height="30" rx="2.5" class="s8-toggle-shaft"/><circle cx="20" cy="66" r="4.2" class="s8-toggle-tip"/></g></svg>';
+ const switchId='s8-toggle-'+(++uid);
+ lever.innerHTML='<svg viewBox="0 0 40 70" class="s8-toggle-art" aria-hidden="true">'
+  +'<defs>'
+  +'<linearGradient id="'+switchId+'-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#555a5d"/><stop offset=".16" stop-color="#f2f3f3"/><stop offset=".38" stop-color="#969da1"/><stop offset=".56" stop-color="#f6f7f7"/><stop offset=".8" stop-color="#747a7e"/><stop offset="1" stop-color="#454a4e"/></linearGradient>'
+  +'<radialGradient id="'+switchId+'-socket" cx="35%" cy="22%" r="88%"><stop offset="0" stop-color="#42474b"/><stop offset=".55" stop-color="#171a1d"/><stop offset="1" stop-color="#050607"/></radialGradient>'
+  +'<linearGradient id="'+switchId+'-grip" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#030405"/><stop offset=".2" stop-color="#25292d"/><stop offset=".47" stop-color="#08090a"/><stop offset=".74" stop-color="#303438"/><stop offset="1" stop-color="#030405"/></linearGradient>'
+  +'<radialGradient id="'+switchId+'-pivot" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#f2f3f3"/><stop offset=".4" stop-color="#aeb4b8"/><stop offset="1" stop-color="#555b60"/></radialGradient>'
+  +'</defs>'
+  +'<ellipse cx="20" cy="38" rx="15.5" ry="7.5" class="s8-switch-base-shadow"/>'
+  +'<path d="M7.3 34.8 10.7 28.4Q11.1 27.6 12.1 27.6H27.9Q28.9 27.6 29.3 28.4L32.7 34.8 29.3 41.2Q28.9 42 27.9 42H12.1Q11.1 42 10.7 41.2Z" class="s8-switch-nut" fill="url(#'+switchId+'-metal)"/>'
+  +'<path d="M10.1 32.2 12 29.1H28L29.9 32.2" class="s8-switch-nut-glint"/>'
+  +'<ellipse cx="20" cy="35" rx="8.7" ry="5.2" class="s8-switch-washer" fill="url(#'+switchId+'-metal)"/>'
+  +'<ellipse cx="20" cy="35" rx="5.5" ry="3.35" class="s8-switch-recess" fill="url(#'+switchId+'-socket)"/>'
+  +'<g class="s8-toggle-stem">'
+  +'<path d="M18.35 34.1 17.2 55.4Q17.05 58.25 18.75 59H21.25Q22.95 58.25 22.8 55.4L21.65 34.1Z" class="s8-switch-shaft" fill="url(#'+switchId+'-metal)"/>'
+  +'<path d="M18.75 36.4 18.05 55.5Q18 57.05 18.65 57.85" class="s8-switch-shaft-glint"/>'
+  +'<path d="M16.2 51.9Q15.75 50.2 16.95 48.55L17.55 46.15Q20 44.05 22.45 46.15L23.05 48.55Q24.25 50.2 23.8 51.9L23.55 63.15Q23.45 68.2 20 68.2Q16.55 68.2 16.45 63.15Z" class="s8-switch-grip" fill="url(#'+switchId+'-grip)"/>'
+  +'<path d="M17.65 48.2Q17.05 50.05 17.45 52.1L17.2 63.1Q17.15 65.1 17.9 66.25" class="s8-switch-grip-glint"/>'
+  +'<path d="M16.35 52.1Q20 53.45 23.65 52.1" class="s8-switch-grip-seam"/>'
+  +'</g>'
+  +'<circle cx="20" cy="35" r="3.15" class="s8-switch-pivot" fill="url(#'+switchId+'-pivot)"/>'
+  +'</svg>';
  const stem=lever.querySelector('.s8-toggle-stem'),labels=node('div','s8-toggle-labels',body),items=[];
  const textOf=i=>String(optionLabels?.[i]||options[i]);
  for(let i=n-1;i>=0;i--){const b=node('button','s8-toggle-pos',labels,textOf(i));b.type='button';b.tabIndex=-1;b.addEventListener('click',()=>go(i));items[i]=b;}
