@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v187';
+const CACHE = 'overture-shell-v188';
 const APP_SHELL = [
   '/account',
   '/login',
@@ -44,7 +44,7 @@ const APP_SHELL = [
   '/css/hardware-panel.css',
   '/css/sequential-pro-3.css?v=20261216-pro3-mod-matrix-r1',
   '/js/sequential-pro-3.js?v=20261217-user-wavetable-r2',
-  '/css/udo-super-8.css?v=20261217-super8-encoder-r5',
+  '/css/udo-super-8.css?v=20261217-super8-compact-r1',
   '/css/ob-xa.css?v=20261123-hardware-panel-r1',
   '/css/library.css?v=20261117-amber-signal-r1',
   '/css/library.css?v=20261119-tile-consistency-r1',
@@ -190,7 +190,7 @@ const APP_SHELL = [
   '/js/omni/templates.js',
   '/js/omni/templates.js?v=20261104-sem-mellotron',
   '/js/prophet10.js',
-  '/js/udo-super-8.js?v=20261217-super8-encoder-r5',
+  '/js/udo-super-8.js?v=20261217-super8-compact-r1',
   '/js/roland-juno-106.js',
   '/js/roland-tr-808.js',
   '/js/oberheim-eight-voice.js',

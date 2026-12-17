@@ -288,7 +288,7 @@ class Super8App{
   s(fxChorus,'chorus','Chorus',['off','I','II','both'],{group:'EFFECTS',kind:'choice',print:'CHORUS',labels:['OFF','I','II','I+II'],led:'amber'});k(fxChorus,'chorusMix','Chorus mix',{size:40,group:'EFFECTS',print:'CHORUS MIX'});
   const fxDelay=addRow(fxp.body,'s8-fx-row');
   k(fxDelay,'delayTime','Delay time',{size:40,group:'EFFECTS',print:'TIME'});k(fxDelay,'delayFeedback','Feedback',{size:40,group:'EFFECTS',print:'FEEDBACK'});k(fxDelay,'delayMod','Modulation',{size:40,group:'EFFECTS',print:'MOD'});f(fxDelay,'delayMix','Delay mix',{group:'EFFECTS',height:52,print:'SEND'});
-  const fxBtns=addRow(fxp.body,'s8-btn-row');b(fxBtns,'delaySync','Tempo sync',{group:'EFFECTS',led:'amber'});b(fxBtns,'delayFreeze','Freeze',{group:'EFFECTS',led:'amber'});
+  b(fxDelay,'delaySync','Tempo sync',{group:'EFFECTS',led:'amber'});b(fxDelay,'delayFreeze','Freeze',{group:'EFFECTS',led:'amber'});
   const modp=addPanel(consoleTop,{title:'MODULATION',className:'s8-modassign'});
   const modAssign=addButton(modp.body,{label:'MOD ASSIGN',toggle:false,led:'red',group:'MODULATION',onChange:()=>{this.renderHardwareMatrix();this.matrixDialog.showModal();}});modAssign.el.title='Open the 8 × 8 modulation matrix';
 
@@ -306,10 +306,10 @@ class Super8App{
   b(seqB,'arpEnabled','Arp on',{group:'ARPEGGIATOR',led:'green'});b(seqB,'arpHold','Hold',{group:'ARPEGGIATOR'});
   s(seqB,'arpMode','Arp mode',['up','down','upDown','random','assign'],{group:'ARPEGGIATOR',kind:'choice',print:'ARP MODE',labels:['UP','DOWN','U&D','RANDOM','ASSIGN'],led:'amber'});s(seqB,'arpDivision','Arp clock',[1,2,4,8,16],{group:'ARPEGGIATOR',print:'CLK DIV',labels:['1','2','4','8','16'],size:84});
   k(seqB,'arpRange','Octaves',{min:1,max:4,step:1,size:40,group:'ARPEGGIATOR',print:'RANGE',fmt:v=>String(Math.round(v))});k(seqB,'arpSwing','Arp swing',{size:36,group:'ARPEGGIATOR',print:'ARP SWING'});
-  const steps=document.createElement('div');steps.className='s8-steps';seqp.body.appendChild(steps);this.hwSeqButtons=[];
+  const seqBottom=addRow(seqp.body,'s8-seq-bottom');const steps=document.createElement('div');steps.className='s8-steps';seqBottom.appendChild(steps);this.hwSeqButtons=[];
   const stepLegend='12345678ABCDEFGH';
   for(let i=0;i<16;i++){const c=addButton(steps,{label:stepLegend[i],value:false,led:'red',group:'SEQUENCER',midiId:'SUPER8:SEQ:STEP:'+i,onChange:()=>this.toggleSeqStep(i)});this.hwSeqButtons.push(c);this.hwControls.all.push(c);}
-  const seqMemory=addRow(seqp.body,'s8-seq-memory');s(seqMemory,'seqSlot','Memory slot',Array.from({length:16},(_,i)=>i),{group:'SEQUENCER',print:'SEQ SLOT',labels:Array.from({length:16},(_,i)=>String(i+1))});
+  const seqMemory=addRow(seqBottom,'s8-seq-memory');s(seqMemory,'seqSlot','Memory slot',Array.from({length:16},(_,i)=>i),{group:'SEQUENCER',print:'SEQ SLOT',labels:Array.from({length:16},(_,i)=>String(i+1))});
   const storeSeq=addButton(seqMemory,{label:'Store sequence',toggle:false,led:'amber',group:'SEQUENCER',onChange:()=>this.storeSequence()});const loadSeq=addButton(seqMemory,{label:'Load sequence',toggle:false,led:'green',group:'SEQUENCER',onChange:()=>this.loadSequence()});this.hwControls.all.push(storeSeq,loadSeq);
   b(seqMemory,'seqRecord','Record notes',{group:'SEQUENCER',led:'red'});
 
