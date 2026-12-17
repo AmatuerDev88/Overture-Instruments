@@ -59,7 +59,11 @@ export function stripCommunityInstrumentTranspose(instrumentId, data) {
       const isObXaTimbreTranspose = instrumentId === 'ob-xa'
         && key === 'transpose'
         && (depth === 0 || (depth === 1 && parentKey === 'layerB'));
-      if (excludedKeys.has(key) && !isObXaTimbreTranspose) delete value[key];
+      const isSuper8LayerTranspose = instrumentId === 'udo-super-8'
+        && key === 'transpose'
+        && depth === 1
+        && parentKey === 'layers';
+      if (excludedKeys.has(key) && !isObXaTimbreTranspose && !isSuper8LayerTranspose) delete value[key];
       else visit(value[key], depth + 1, key);
     });
   };
