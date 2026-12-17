@@ -35,7 +35,7 @@ function cleanLayer(d={}){
  delete p.dds2WaveMod;
  p.dds1PulseWidth=Math.max(0,Math.min(1,Number.isFinite(Number(p.dds1PulseWidth))?Number(p.dds1PulseWidth):.5));
  p.dds2PulseWidth=Math.max(0,Math.min(1,Number.isFinite(Number(p.dds2PulseWidth))?Number(p.dds2PulseWidth):.5));
- p.modMatrix=Array.from({length:64},(_,i)=>Number(d.modMatrix?.[i])||0);
+ p.modMatrix=Array.from({length:64},(_,i)=>{const value=Number(d.modMatrix?.[i]);return Number.isFinite(value)?Math.max(-1,Math.min(1,value)):0;});
  p.seqSteps=Array.from({length:64},(_,i)=>d.seqSteps?.[i]??null);
  p.seqChords=Array.from({length:64},(_,i)=>Array.isArray(d.seqChords?.[i])?d.seqChords[i].map(n=>Math.max(0,Math.min(127,Math.round(Number(n)||0)))):null);
  p.seqSlides=Array.from({length:64},(_,i)=>!!d.seqSlides?.[i]);
