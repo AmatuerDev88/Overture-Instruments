@@ -184,7 +184,7 @@
 .hp-super8-wave-import{position:relative;cursor:pointer}
 .hp-super8-wave-import input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .hp-super8-matrix-dialog{
- width:min(1040px,calc(100vw - 28px));max-width:1040px;max-height:calc(100dvh - 28px);overflow:auto;
+ width:min(1080px,calc(100vw - 28px));max-width:1080px;max-height:calc(100dvh - 28px);overflow:auto;
  padding:0;border:1px solid #727773;border-radius:6px;color:#202226;
  background:linear-gradient(155deg,#f2f0ea 0%,#e3e1da 100%);
  box-shadow:0 28px 90px #000c,inset 0 1px #fff;
@@ -216,37 +216,48 @@
 .s8-matrix-legend .is-positive i{background:#c8232c;border-color:#a71d25}
 .s8-matrix-legend .is-negative i{background:#54758b;border-color:#34566b}
 .s8-matrix-legend .is-off i{background:#b9bab5;border-color:#92948f}
+.s8-matrix-editor{display:flex;align-items:center;gap:18px;margin:0 18px 12px;padding:10px 13px;border:1px solid #b9b7af;border-radius:3px;background:linear-gradient(145deg,#e9e7e0,#d9d7cf);box-shadow:inset 0 1px #fff,0 2px 5px #0002}
+.s8-matrix-route-readout{display:grid;gap:4px;flex:1 1 230px;min-width:0}
+.s8-matrix-route-caption{color:#73766f;font:700 6.5px/1.1 Saira,InterLocal,sans-serif;letter-spacing:.16em}
+.s8-matrix-route-label{color:#1c1e21;font:800 11px/1.35 InterLocal,Figtree,sans-serif;letter-spacing:.035em;overflow-wrap:anywhere}
+.s8-matrix-route-state{color:#666a6b;font:7px/1.4 'DM Mono',monospace;letter-spacing:.025em;overflow-wrap:anywhere}
+.s8-matrix-amount-control{display:flex;flex:0 0 auto;align-items:center;justify-content:center;min-width:82px}
+.s8-matrix-amount-control .s8-knob{--size:68px}
+.s8-matrix-amount-control .s8-print{max-width:78px;font-size:7px}
+.s8-matrix-clear-actions{display:flex;flex:0 1 300px;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px}
+.s8-matrix-clear-actions button{min-height:24px;padding:3px 6px;border:1px solid #92938d;border-radius:2px;background:linear-gradient(#f8f7f2,#d7d6cf);color:#434648;font:700 6px/1.1 Saira,InterLocal,sans-serif;letter-spacing:.06em;cursor:pointer;box-shadow:inset 0 1px #fff,0 1px 1px #0002}
+.s8-matrix-clear-actions button:hover{border-color:#c8232c;color:#9e2228}
+.s8-matrix-clear-actions button:focus-visible{outline:2px solid #c8232c;outline-offset:2px}
 .s8-matrix-scroll{overflow-x:auto;margin:0 18px;padding:7px;border:1px solid #b6b5ae;border-radius:3px;background:linear-gradient(160deg,#d8d7d1,#e6e4dd);box-shadow:inset 0 1px 3px #0002,0 1px #fff}
-.hp-super8-matrix-grid{display:grid;grid-template-columns:minmax(112px,1.35fr) repeat(8,minmax(54px,1fr));gap:5px;min-width:600px;font:10px 'DM Mono',monospace}
+.hp-super8-matrix-grid{display:grid;grid-template-columns:minmax(130px,1.35fr) repeat(8,minmax(54px,1fr));gap:5px;min-width:650px;font:10px 'DM Mono',monospace}
 .hp-super8-matrix-corner{display:flex;align-items:flex-end;padding:0 3px 7px;color:#777a77;font:700 6px/1.4 Saira,InterLocal,sans-serif;letter-spacing:.08em}
-.hp-super8-matrix-head{display:flex;align-items:flex-end;justify-content:center;min-height:45px;padding:4px 3px 7px;border-bottom:1px solid #b5b4ad;color:#53575a;font:700 7px/1.2 Saira,InterLocal,sans-serif;letter-spacing:.055em;text-align:center;text-transform:uppercase;overflow-wrap:anywhere}
-.hp-super8-matrix-source{display:flex;align-items:center;min-height:39px;padding:0 7px;border-right:2px solid #c8232c;color:#292c2e;font:700 7.5px/1.25 Saira,InterLocal,sans-serif;letter-spacing:.06em;text-transform:uppercase}
-.hp-super8-matrix-grid button{
- display:grid;place-items:center;min-width:0;min-height:39px;padding:3px;border:1px solid #8c918f;border-radius:3px;
- background:linear-gradient(160deg,#f8f7f2,#dfded8);color:#858783;
- box-shadow:inset 0 1px #fff,0 2px 2px #0002;cursor:pointer;font:700 10px/1 'DM Mono',monospace;
- transition:background .12s,border-color .12s,box-shadow .12s,transform .08s;
-}
-.hp-super8-matrix-grid button[data-polarity="positive"]{
- border-color:#aa3739;background:linear-gradient(155deg,#f5e0dc,#e9c4bf);color:#8f2028;
- box-shadow:inset 0 1px #fff9,0 0 0 1px #c8232c20,0 2px 2px #0002;
-}
-.hp-super8-matrix-grid button[data-polarity="negative"]{
- border-color:#617c8b;background:linear-gradient(155deg,#e3e9ea,#c5d2d8);color:#31576b;
- box-shadow:inset 0 1px #fff9,0 0 0 1px #54758b20,0 2px 2px #0002;
-}
-.hp-super8-matrix-grid button:hover{border-color:#c8232c;filter:brightness(1.035)}
-.hp-super8-matrix-grid button:active{transform:translateY(1px);box-shadow:inset 0 1px 3px #0002}
-.hp-super8-matrix-grid button:focus-visible{outline:2px solid #c8232c;outline-offset:2px}
+.hp-super8-matrix-head{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;min-width:0;min-height:49px;padding:5px 3px;border:1px solid #9a9b95;border-radius:2px;background:linear-gradient(#f8f7f2,#d8d7d0);color:#414548;cursor:pointer;box-shadow:inset 0 1px #fff,0 2px 2px #0002}
+.hp-super8-matrix-head b{color:#a3272d;font:800 10px/1 InterLocal,Figtree,sans-serif}
+.hp-super8-matrix-head span{font:700 6.5px/1.2 Saira,InterLocal,sans-serif;letter-spacing:.045em;text-align:center;overflow-wrap:anywhere}
+.hp-super8-matrix-head.is-selected{border-color:#c8232c;background:linear-gradient(#f6e1dd,#eacac4);box-shadow:inset 0 0 0 1px #c8232c55,0 2px 2px #0002}
+.hp-super8-matrix-head.has-routes::after{content:'';width:4px;height:4px;border-radius:50%;background:#c8232c;box-shadow:0 0 4px #c8232c88}
+.hp-super8-matrix-source{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-width:0;min-height:37px;padding:4px 8px;border:1px solid #a0a19a;border-right:2px solid #c8232c;border-radius:2px;background:linear-gradient(#f8f7f2,#d8d7d0);color:#292c2e;text-align:left;cursor:pointer;box-shadow:inset 0 1px #fff,0 2px 2px #0002}
+.hp-super8-matrix-source b{display:grid;place-items:center;width:18px;height:18px;flex:0 0 18px;border:1px solid #9c9d98;border-radius:2px;background:linear-gradient(#fff,#d4d3cc);color:#a3272d;font:800 8px/1 'DM Mono',monospace}
+.hp-super8-matrix-source span{min-width:0;color:#45494b;font:700 7px/1.25 Saira,InterLocal,sans-serif;letter-spacing:.055em;overflow-wrap:anywhere}
+.hp-super8-matrix-source.is-selected{border-color:#c8232c;background:linear-gradient(#f6e1dd,#eacac4);box-shadow:inset 0 0 0 1px #c8232c55,0 2px 2px #0002}
+.hp-super8-matrix-source.has-routes b{background:#c8232c;border-color:#9e1f26;color:#fff}
+.hp-super8-matrix-source:focus-visible,.hp-super8-matrix-head:focus-visible{outline:2px solid #c8232c;outline-offset:2px}
+.s8-matrix-cell{display:grid;place-items:center;min-width:0;min-height:37px;padding:3px;border:1px solid #b5b5ae;border-radius:2px;background:linear-gradient(#eeede7,#e0dfd8);color:#92948f;font:700 8px/1 'DM Mono',monospace;box-shadow:inset 0 1px #fff8}
+.s8-matrix-cell[data-polarity="positive"]{border-color:#b65b5d;background:linear-gradient(#f5e4e0,#e7c8c2);color:#8f2028}
+.s8-matrix-cell[data-polarity="negative"]{border-color:#718b98;background:linear-gradient(#e7edef,#cbd8dd);color:#31576b}
+.s8-matrix-cell.is-selected{outline:2px solid #c8232c;outline-offset:-2px;box-shadow:inset 0 0 0 1px #fff9,0 0 0 1px #c8232c55}
 .s8-matrix-help{display:flex;flex-wrap:wrap;gap:6px 16px;padding:11px 18px 14px;color:#65696b;font:7px/1.4 'DM Mono',monospace}
 .s8-matrix-help span{display:inline-flex;align-items:center;gap:5px}
-.s8-matrix-help kbd{padding:2px 4px;border:1px solid #aaa9a1;border-radius:2px;background:linear-gradient(#f7f6f1,#d9d8d1);color:#343638;font:700 6px/1.2 Saira,InterLocal,sans-serif;letter-spacing:.06em}
+.s8-matrix-help b{color:#36393b;font:800 6.5px/1.2 Saira,InterLocal,sans-serif;letter-spacing:.06em}
 @media(max-width:700px){
  .hp-super8-matrix-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
  .hp-super8-matrix-dialog .s8-matrix-header{padding:11px 12px}
  .s8-matrix-heading strong{font-size:14px}
  .s8-matrix-intro{align-items:flex-start;flex-direction:column;padding:11px 12px;gap:8px}
  .s8-matrix-legend{justify-content:flex-start}
+ .s8-matrix-editor{align-items:center;flex-wrap:wrap;margin:0 10px 10px;padding:9px}
+ .s8-matrix-route-readout{flex-basis:calc(100% - 100px)}
+ .s8-matrix-clear-actions{flex-basis:100%;justify-content:flex-start}
  .s8-matrix-scroll{margin:0 10px;padding:5px}
  .s8-matrix-help{padding:10px 12px 12px;gap:6px 12px}
 }
