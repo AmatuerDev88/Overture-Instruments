@@ -131,9 +131,11 @@ export function addS8Rotary(parent,{label,print,options,optionLabels,icons,value
  return {el:wrap,holder:wrap,getValue:()=>options[idx],setValue:v=>{const i=options.findIndex(o=>String(o)===String(v));if(i>=0){idx=i;render();}}};
 }
 
-/* Front view of a toggle lever: top position points up, bottom points down, and the middle
-   position points at the viewer, so it is drawn foreshortened. The stem is drawn hanging down. */
-function leverPose(i,n){const t=n>1?i/(n-1):.5;return 'translateY('+((.5-t)*14).toFixed(1)+'px)';}
+/* The handle slides vertically to the same rows as the position indicators.
+   The SVG grip is drawn low in its resting artwork, so the travel is deliberately
+   asymmetric: the bottom state sits near the bottom marker and the top state reaches
+   the top marker. Three-position switches land exactly on the middle marker too. */
+function leverPose(i,n){const t=n>1?i/(n-1):.5;return 'translateY('+(8-t*43.4).toFixed(1)+'px)';}
 
 /* ---------- toggle switch (2 or 3 positions; last option is the top position) ---------- */
 export function addS8Toggle(parent,{label,print,options,optionLabels,value,onChange=()=>{},onTouch=()=>{},midiId,group=''}){
