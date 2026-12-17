@@ -61,7 +61,7 @@ const fmt2=v=>Number(v).toFixed(2);
 
 class Pro3App{
  constructor(){
-  this.engine=new WorkletEngine(new URL('./engine/Pro3Processor.js',import.meta.url).href,'pro3-processor');
+  this.engine=new WorkletEngine(new URL('./engine/Pro3Processor.js?v=20261217-user-wavetable-r2',import.meta.url).href,'pro3-processor');
   this.patch=clean(BASE);this.store=new PresetStore({key:'overture.sequential-pro-3.programs',version:1,validate:clean});
   // Queue the real synth state before any UI construction. If a visual control
   // throws during startup, the power overlay can still start a playable engine.
