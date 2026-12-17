@@ -116,7 +116,6 @@ export function addS8Rotary(parent,{label,print,options,optionLabels,icons,value
   rot.setAttribute('transform','rotate('+angleOf(idx)+' 60 60)');
   labelEls.forEach((g,i)=>g.classList.toggle('is-on',i===idx));
   if(win)win.textContent=textOf(idx).toUpperCase();
-  wrap.classList.toggle('is-dragging',pointerId!==null);
   wrap.setAttribute('aria-valuenow',String(idx));wrap.setAttribute('aria-valuetext',textOf(idx));
  };
  function go(i,fire=true){const m=Math.max(0,Math.min(n-1,i));if(m===idx)return;idx=m;render();if(fire){onChange(options[idx]);onTouch(textOf(idx).toUpperCase());}}
@@ -172,6 +171,7 @@ export function addS8Toggle(parent,{label,print,options,optionLabels,value,onCha
  const render=()=>{
   slider.style.top=togglePositionY(idx,n)+'px';
   items.forEach((b,i)=>{b.classList.toggle('is-on',i===idx);b.setAttribute('aria-pressed',String(i===idx));});
+  wrap.classList.toggle('is-dragging',pointerId!==null);
   wrap.setAttribute('aria-valuenow',String(idx));wrap.setAttribute('aria-valuetext',textOf(idx));
  };
  function go(i,fire=true){
