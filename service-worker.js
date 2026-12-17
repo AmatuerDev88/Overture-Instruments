@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v185';
+const CACHE = 'overture-shell-v186';
 const APP_SHELL = [
   '/account',
   '/login',
@@ -43,8 +43,8 @@ const APP_SHELL = [
   '/css/hohner-d6.css?v=20261106-audio-r1',
   '/css/hardware-panel.css',
   '/css/sequential-pro-3.css?v=20261216-pro3-mod-matrix-r1',
-  '/js/sequential-pro-3.js?v=20261216-sequencer-record-r1',
-  '/css/udo-super-8.css?v=20261217-super8-matrix-r4',
+  '/js/sequential-pro-3.js?v=20261217-user-wavetable-r2',
+  '/css/udo-super-8.css?v=20261217-super8-encoder-r5',
   '/css/ob-xa.css?v=20261123-hardware-panel-r1',
   '/css/library.css?v=20261117-amber-signal-r1',
   '/css/library.css?v=20261119-tile-consistency-r1',
@@ -156,7 +156,7 @@ const APP_SHELL = [
   '/js/engine/Prophet10Engine.js',
   '/js/engine/Prophet10Processor.js',
   '/js/engine/OberheimEightVoiceProcessor.js',
-  '/js/engine/Pro3Processor.js',
+  '/js/engine/Pro3Processor.js?v=20261217-user-wavetable-r2',
   '/js/engine/Super8Processor.js',
   '/js/engine/HohnerD6Processor.js?v=20261106-audio-r1',
   '/js/engine/OBXaProcessor.js?v=20261123-audio-r4',
@@ -190,7 +190,7 @@ const APP_SHELL = [
   '/js/omni/templates.js',
   '/js/omni/templates.js?v=20261104-sem-mellotron',
   '/js/prophet10.js',
-  '/js/udo-super-8.js?v=20261217-super8-matrix-r4',
+  '/js/udo-super-8.js?v=20261217-super8-encoder-r5',
   '/js/roland-juno-106.js',
   '/js/roland-tr-808.js',
   '/js/oberheim-eight-voice.js',
