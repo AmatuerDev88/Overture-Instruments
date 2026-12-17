@@ -294,7 +294,7 @@ test('shared hardware faders always have a defined MIDI target group', async () 
     readFile(new URL('../js/udo-super-8.js', import.meta.url), 'utf8'),
   ]);
   assert.match(pro, /addFader\(parent,\{[^}]*group:o\.group/);
-  assert.match(super8, /addFader\(parent,\{[^}]*group:o\.group/);
+  assert.match(super8, /addS8Fader\(parent,\{[^}]*group:o\.group/);
 });
 
 test('Super 8 starts with the complete hardware surface, not the retired card build', async () => {

@@ -2,7 +2,8 @@ import { WorkletEngine } from './shared/workletEngine.js';
 import { PresetStore } from './shared/presetStore.js';
 import { performance, power } from './shared/panel.js';
 import { registerMidiTargetProvider } from './shared/midiMap.js';
-import { createHardwareSurface,addPanel,addRow,addLabel,addKnob,addFader,addButton,addSelect,addDisplay,addKeyboard } from './shared/hardwarePanel.js';
+import { createHardwareSurface,addPanel,addRow,addLabel,addButton,addDisplay,addKeyboard } from './shared/hardwarePanel.js';
+import { addS8Fader,addS8Knob,addS8Rotary,addS8Toggle,addS8Choice,addS8Octave } from './shared/super8Panel.js';
 import { SUPER8_PRESETS } from './data/super8Presets.js';
 import { consumeCommunityInstrumentPreset, createCommunityShareButton, clearCommunitySource } from './shared/communityPreset.js';
 
@@ -189,101 +190,135 @@ class Super8App{
   this.hwKnobs=[];this.hwFaders=[];this.hwButtons=[];this.hwSelects=[];
   const owner=global=>global?this.patch:this.p();
   const remember=(type,key,control,global)=>{this.hwControls[type].push({key,control,global});this.hwControls.all.push(control);return control;};
-  const k=(parent,key,label,o={})=>remember('knobs',key,addKnob(parent,{label,min:o.min??0,max:o.max??1,value:owner(o.global)[key],step:o.step,size:o.size||46,small:o.small,bipolar:o.bipolar,midiId:'SUPER8:'+(o.global?'G:':'')+key,group:o.group||'SYNTHESIS',formatValue:o.fmt||(o.max>10?(v=>Number(v).toFixed(1)):o.max>5?(v=>String(Math.round(v))):fmt2),onChange:v=>o.global?this.setGlobal(key,v):this.set(key,v)}),o.global);
-  const f=(parent,key,label,o={})=>remember('faders',key,addFader(parent,{label,value:this.p()[key],height:o.height||84,midiId:'SUPER8:'+key,group:o.group||'SYNTHESIS',onChange:v=>this.set(key,v)}));
+  // The real Super 8 has no screen. This readout lives in the Overture tray below the chassis and briefly
+  // names whichever control is being touched, then returns to the performance name.
+  this.hwDisplay=addDisplay(null,{brand:'OVERTURE READOUT'});
+  {const d=this.hwDisplay,rawSet=d.set;let base=['P 1','OVERTURE PERFORMANCE'],timer=0;
+   d.set=(a,b='')=>{base=[a,b];clearTimeout(timer);rawSet(a,b);};
+   d.peek=(a,b='',ms=1600)=>{clearTimeout(timer);rawSet(a,b);timer=setTimeout(()=>rawSet(base[0],base[1]),ms);};
+   d.set('P 1','OVERTURE PERFORMANCE');}
+  const show=label=>text=>this.hwDisplay.peek(String(label).toUpperCase(),String(text));
+  const pct=v=>Math.round(v*100)+'%';
+  const k=(parent,key,label,o={})=>remember('knobs',key,addS8Knob(parent,{label,print:o.print,min:o.min??0,max:o.max??1,value:owner(o.global)[key],step:o.step,size:o.size||46,bipolar:o.bipolar,midiId:'SUPER8:'+(o.global?'G:':'')+key,group:o.group||'SYNTHESIS',formatValue:o.fmt||(o.max>10?(v=>Number(v).toFixed(1)):o.max>5?(v=>String(Math.round(v))):fmt2),onTouch:show(label),onChange:v=>{o.global?this.setGlobal(key,v):this.set(key,v);if(o.after)o.after(v);}}),o.global);
+  const f=(parent,key,label,o={})=>remember('faders',key,addS8Fader(parent,{label,print:o.print,value:this.p()[key],height:o.height||84,cap:o.cap,midiId:'SUPER8:'+key,group:o.group||'SYNTHESIS',formatValue:o.fmt||pct,onTouch:show(label),onChange:v=>this.set(key,v)}));
   const b=(parent,key,label,o={})=>remember('buttons',key,addButton(parent,{label,value:!!owner(o.global)[key],led:o.led||'red',midiId:'SUPER8:'+(o.global?'G:':'')+key,group:o.group||'SYNTHESIS',onChange:v=>o.global?this.setGlobal(key,v):this.set(key,v)}),o.global);
-  const s=(parent,key,label,options,o={})=>remember('selects',key,addSelect(parent,{label,options,value:owner(o.global)[key],optionLabels:o.labels,wide:o.wide,midiId:'SUPER8:'+(o.global?'G:':'')+key,group:o.group||'SYNTHESIS',onChange:v=>{o.global?this.setGlobal(key,v):this.set(key,v);if(o.after)o.after(v);}}),o.global);
+  const s=(parent,key,label,options,o={})=>{
+   const common={label,print:o.print,options,optionLabels:o.labels,value:owner(o.global)[key],midiId:'SUPER8:'+(o.global?'G:':'')+key,group:o.group||'SYNTHESIS',onTouch:show(label),onChange:v=>{o.global?this.setGlobal(key,v):this.set(key,v);if(o.after)o.after(v);}};
+   const control=o.kind==='toggle'?addS8Toggle(parent,common):o.kind==='choice'?addS8Choice(parent,{...common,led:o.led||'red',className:o.className}):addS8Rotary(parent,{...common,icons:o.icons,size:o.size});
+   return remember('selects',key,control,o.global);
+  };
+  const ranges=values=>values.map(v=>v==='LFO'?'LFO':v+"'");
+  const numbered=count=>Array.from({length:count},(_,i)=>String(i+1));
 
-  // ---- top strip ----
-  const top=addRow(p,'s8-top');
-  this.hwDisplay=addDisplay(top,{brand:'PERFORMANCE / PROGRAM'});this.hwDisplay.set('P 001','OVERTURE PERFORMANCE');
-  const master=addRow(top,'s8-master');
-  k(master,'volume','Master',{global:true,size:38,group:'MASTER'});k(master,'distortion','Distortion',{global:true,size:36,group:'MASTER'});k(master,'masterTune','Master tune',{global:true,min:-1,max:1,step:.01,size:36,bipolar:true,group:'MASTER',fmt:v=>(v>0?'+':'')+Math.round(v*100)+'¢'});
+  // ---- brand strip: wordmark, master section and power ----
+  const brand=addRow(p,'s8-brand');
+  const wordmark=document.createElement('div');wordmark.className='s8-wordmark';brand.appendChild(wordmark);
+  const logo=document.createElement('img');logo.src='/ui/Logos/UDO_logo.png';logo.alt='UDO Audio';logo.draggable=false;wordmark.appendChild(logo);
+  const model=document.createElement('div');model.className='s8-model';wordmark.appendChild(model);
+  const modelName=document.createElement('strong');modelName.textContent='SUPER 8';model.appendChild(modelName);
+  const modelType=document.createElement('span');modelType.textContent='16-VOICE BI-TIMBRAL ANALOG-HYBRID SYNTHESIZER';model.appendChild(modelType);
+  const master=addRow(brand,'s8-master');
+  k(master,'volume','Master volume',{global:true,size:44,print:'MASTER VOLUME',group:'MASTER'});k(master,'distortion','Distortion',{global:true,size:38,print:'DISTORTION',group:'MASTER'});k(master,'masterTune','Master tune',{global:true,min:-1,max:1,step:.01,size:38,bipolar:true,print:'FINE ADJ',group:'MASTER',fmt:v=>(v>0?'+':'')+Math.round(v*100)+'¢'});
   this.hwPower=addButton(master,{label:'POWER',value:false,toggle:false,led:'green',group:'GLOBAL',onChange:async()=>{const ready=await this.activateAudio?.();this.hwPower?.setValue(!!ready,true);}});
 
-  // ---- parts, voice mode ----
-  const part=addPanel(p,{title:'Parts and voices',sub:'upper and lower layer · binaural allocation',className:'s8-part'});
+  // ---- upper panel: one shared set of sound-shaping controls for both layers ----
+  const upperRow=addRow(p,'s8-upper');
+  const oscRow=addRow(upperRow,'s8-row s8-row-osc'),shapeRow=addRow(upperRow,'s8-row s8-row-shape');
+  const d1=addPanel(oscRow,{title:'DDS 1',className:'s8-dds1'});
+  const d1sw=addRow(d1.body,'s8-sw-row');
+  s(d1sw,'dds1Wave','Waveform',WAVES1,{group:'DDS 1',print:'WAVEFORM',icons:['sine','saw','square','triangle','pulse','whiteNoise','',''],labels:['','','','','','','WT A','WT B']});
+  s(d1sw,'dds1Range','Range',[64,32,16,8,4,2],{group:'DDS 1',print:'RANGE',labels:ranges([64,32,16,8,4,2])});
+  const d1mid=addRow(d1.body,'s8-sw-row');
+  s(d1mid,'superMode','Super',['off','half','on'],{group:'DDS 1',kind:'toggle',print:'SUPER',labels:['OFF','1/2','ON']});
+  s(d1mid,'altA','Wave A',Array.from({length:64},(_,i)=>i),{group:'DDS 1',print:'WAVE A',labels:numbered(64)});s(d1mid,'altB','Wave B',Array.from({length:64},(_,i)=>i),{group:'DDS 1',print:'WAVE B',labels:numbered(64)});
+  const d1knobs=addRow(d1.body,'s8-mini-knobs');k(d1knobs,'detune','Detune',{size:34,group:'DDS 1',print:'DETUNE'});k(d1knobs,'dds1PulseWidth','Pulse width',{size:34,group:'DDS 1',print:'PW',fmt:v=>Math.round((.02+.96*v)*100)+'%'});k(d1knobs,'pwDrift','PW drift',{size:34,group:'DDS 1',print:'PW DRIFT'});
+  const d2=addPanel(oscRow,{title:'DDS 2',className:'s8-dds2'});
+  const d2sw=addRow(d2.body,'s8-sw-row');
+  s(d2sw,'dds2Wave','Waveform',WAVES2,{group:'DDS 2',print:'WAVEFORM',icons:['sine','saw','square','triangle','whiteNoise','pulse']});
+  s(d2sw,'dds2Range','Range',[32,16,8,4,2,'LFO'],{group:'DDS 2',print:'RANGE',labels:ranges([32,16,8,4,2,'LFO'])});
+  const d2mid=addRow(d2.body,'s8-sw-row');
+  s(d2mid,'dds2Mode','Mode',['normal','sync','ring','sub'],{group:'DDS 2',print:'MODE',size:80,labels:['NORM','SYNC','RING','SUB']});
+  s(d2mid,'subMode','Sub wave',['sine','square'],{group:'DDS 2',kind:'toggle',print:'SUB WAVE',labels:['SINE','SQR']});
+  const d2knobs=addRow(d2.body,'s8-mini-knobs');k(d2knobs,'dds2Tune','Fine tune',{min:-7,max:7,step:.01,bipolar:true,size:34,group:'DDS 2',print:'TUNE',fmt:v=>Number(v).toFixed(1)});k(d2knobs,'dds2PulseWidth','Pulse width',{size:34,group:'DDS 2',print:'PW',fmt:v=>Math.round((.02+.96*v)*100)+'%'});
+  const dm=addPanel(oscRow,{title:'DDS MODULATOR',className:'s8-ddsmod'});
+  const dmFaders=addRow(dm.body,'s8-faders');f(dmFaders,'lfo1PitchAmount','LFO 1',{group:'DDS MODULATOR',height:70});f(dmFaders,'env1PitchAmount','ENV 1',{group:'DDS MODULATOR',height:70});f(dmFaders,'waveMod','Wave / PWM',{group:'DDS MODULATOR',height:70,print:'PWM/WAVE'});f(dmFaders,'crossMod','Cross mod',{group:'DDS MODULATOR',height:70,print:'CROSS MOD'});
+  const dmSw=addRow(dm.body,'s8-sw-row');s(dmSw,'oscPitchDestination','Pitch dest',['DDS 1','1+2','DDS 2'],{group:'DDS MODULATOR',kind:'toggle',print:'PITCH TO'});s(dmSw,'waveModSource','Wave source',['Manual','LFO 1','ENV 1'],{group:'DDS MODULATOR',kind:'toggle',print:'PWM SRC',labels:['MANUAL','LFO 1','ENV 1']});
+  const mx=addPanel(oscRow,{title:'MIXER',className:'s8-mixer'});
+  k(mx.body,'mix','DDS 1 ↔ 2',{size:46,group:'MIXER',print:'MIX'});k(mx.body,'pan','Layer pan',{size:38,bipolar:true,group:'MIXER',print:'PAN'});
+
+  const vcf=addPanel(shapeRow,{title:'VCF',className:'s8-vcf'});
+  const vf=addRow(vcf.body,'s8-faders');
+  f(vf,'hpf','HPF',{group:'VCF',height:76});f(vf,'cutoff','LPF',{group:'VCF',height:76});f(vf,'resonance','Res',{group:'VCF',height:76,print:'RES'});f(vf,'filterLfoAmount','LFO 1',{group:'VCF',height:76,print:'LFO 1'});f(vf,'filterOscAmount','DDS 2',{group:'VCF',height:76,print:'DDS 2'});
+  const vs=addRow(vcf.body,'s8-sw-row');
+  s(vs,'drive','Drive',['off','1','2'],{group:'VCF',kind:'toggle',print:'DRIVE',labels:['OFF','1','2']});s(vs,'keyTrack','Key track',['off','half','on'],{group:'VCF',kind:'toggle',print:'KEYTRACK',labels:['OFF','1/2','ON']});s(vs,'filterMod','Env source',['env1','both','env2'],{group:'VCF',kind:'toggle',print:'ENV SOURCE',labels:['ENV 1','1+2','ENV 2']});
+  const vca=addPanel(shapeRow,{title:'VCA',className:'s8-vca'});
+  s(vca.body,'velocity','Velocity (VCA)',['off','half','on'],{group:'VCA',kind:'toggle',print:'DYNAMICS',labels:['OFF','1/2','ON']});
+  const envp=addPanel(shapeRow,{title:'ENVELOPES',className:'s8-env'});
+  const e1=document.createElement('div');e1.className='s8-env-col';envp.body.appendChild(e1);addLabel(e1,'ENV 1','s8-env-name');
+  const e1f=addRow(e1,'s8-env-faders');[['env1Attack','A'],['env1Decay','D'],['env1Sustain','S'],['env1Release','R']].forEach(([key,l])=>f(e1f,key,l,{group:'ENVELOPE 1',height:80,print:l}));
+  const e1k=addRow(e1,'s8-env-extra');k(e1k,'env1AttackHold','A hold',{small:true,size:32,group:'ENVELOPE 1',print:'A HOLD'});k(e1k,'env1DecayHold','D hold',{small:true,size:32,group:'ENVELOPE 1',print:'D HOLD'});b(e1k,'env1Loop','Loop',{group:'ENVELOPE 1'});
+  const e2=document.createElement('div');e2.className='s8-env-col';envp.body.appendChild(e2);addLabel(e2,'ENV 2','s8-env-name');
+  const e2f=addRow(e2,'s8-env-faders');[['env2Attack','A'],['env2Decay','D'],['env2Sustain','S'],['env2Release','R']].forEach(([key,l])=>f(e2f,key,l,{group:'ENVELOPE 2',height:80,print:l}));
+  const e2k=addRow(e2,'s8-env-extra');k(e2k,'env2DecayHold','D hold',{small:true,size:32,group:'ENVELOPE 2',print:'D HOLD'});
+  const l1=addPanel(shapeRow,{title:'LFO 1',className:'s8-lfo1'});
+  const l1sw=addRow(l1.body,'s8-sw-row');
+  s(l1sw,'lfo1Wave','Waveform',LFO_SHAPES,{group:'LFO 1',print:'WAVEFORM',icons:LFO_SHAPES,size:96});
+  s(l1sw,'lfo1Mode','Mode',['free','once','reset'],{group:'LFO 1',kind:'toggle',print:'MODE',labels:['FREE','ONCE','RESET']});
+  const l1f=addRow(l1.body,'s8-faders');f(l1f,'lfo1Rate','Rate',{group:'LFO 1',height:64,print:'RATE'});f(l1f,'lfo1Delay','Delay',{group:'LFO 1',height:64,print:'DELAY'});f(l1f,'lrPhase','L/R phase',{group:'LFO 1',height:64,print:'L/R PHASE'});
+  const l1b=addRow(l1.body,'s8-btn-row');b(l1b,'lfo1HighFreq','High freq',{group:'LFO 1',led:'amber'});b(l1b,'lfo1KeyTrack','Key track',{group:'LFO 1',led:'amber'});
+
+  // ---- lower panel: layers, voices, effects, modulation assignment, arpeggiator and sequencer ----
+  const consoleRow=addRow(p,'s8-console-row');
+  const consoleTop=addRow(consoleRow,'s8-row s8-row-console');
+  const part=addPanel(consoleTop,{title:'LAYER',className:'s8-part'});
   const pr=addRow(part.body,'s8-part-row');
   const upper=addButton(pr,{label:'UPPER',value:this.active===0,led:'red',group:'LAYER',onChange:()=>this.selectLayer(0)});
   const lower=addButton(pr,{label:'LOWER',value:this.active===1,led:'red',group:'LAYER',onChange:()=>this.selectLayer(1)});
   this.layerButtonsHardware=[upper,lower];this.hwControls.all.push(upper,lower);
-  s(pr,'mode','Voice mode',['single','dual','split'],{global:true,group:'GLOBAL'});
-  b(pr,'binaural','Binaural',{global:true,group:'GLOBAL',led:'amber'});b(pr,'mpe','MPE',{global:true,group:'GLOBAL',led:'amber'});b(pr,'hold','Hold',{group:'PERFORMANCE',led:'amber'});
-  s(pr,'splitPoint','Split point',Array.from({length:49},(_,i)=>48+i),{global:true,group:'GLOBAL',labels:Array.from({length:49},(_,i)=>NOTE_NAMES[(48+i)%12]+(Math.floor((48+i)/12)-1))});
-  s(pr,'voiceMode','Voice assign',['solo','legato','poly1','poly2'],{group:'PERFORMANCE'});s(pr,'unison','Unison',['off','half','all','octave','fifth'],{group:'PERFORMANCE'});
-  const partPerformance=addRow(part.body,'s8-part-performance');
-  k(partPerformance,'portamento','Portamento',{size:34,group:'PERFORMANCE'});k(partPerformance,'transpose','Transpose',{min:-24,max:24,step:1,size:34,bipolar:true,group:'PERFORMANCE',fmt:v=>(v>0?'+':'')+Math.round(v)});k(partPerformance,'bendRange','Bend range',{min:1,max:12,step:1,size:34,group:'PERFORMANCE',fmt:v=>String(Math.round(v))});
+  s(pr,'mode','Voice mode',['single','dual','split'],{global:true,group:'GLOBAL',kind:'choice',print:'KEYBOARD',labels:['SINGLE','DUAL','SPLIT']});
+  b(pr,'hold','Hold',{group:'PERFORMANCE',led:'amber'});
+  s(pr,'splitPoint','Split point',Array.from({length:49},(_,i)=>48+i),{global:true,group:'GLOBAL',print:'SPLIT KEY',labels:Array.from({length:49},(_,i)=>NOTE_NAMES[(48+i)%12]+(Math.floor((48+i)/12)-1))});
+  const voice=addPanel(consoleTop,{title:'VOICE ASSIGN',className:'s8-voice'});
+  const vr=addRow(voice.body,'s8-part-row');
+  s(vr,'voiceMode','Voice assign',['solo','legato','poly1','poly2'],{group:'PERFORMANCE',kind:'choice',print:'MODE',labels:['SOLO','LEGATO','POLY 1','POLY 2']});
+  s(vr,'unison','Unison',['off','half','all','octave','fifth'],{group:'PERFORMANCE',kind:'choice',print:'UNISON',labels:['OFF','HALF','ALL','OCT','5TH'],led:'amber'});
+  b(vr,'binaural','Binaural',{global:true,group:'GLOBAL',led:'amber'});b(vr,'mpe','MPE',{global:true,group:'GLOBAL',led:'amber'});
+  const fxp=addPanel(consoleTop,{title:'EFFECTS',className:'s8-fx'});
+  const fxChorus=addRow(fxp.body,'s8-fx-row');
+  s(fxChorus,'chorus','Chorus',['off','I','II','both'],{group:'EFFECTS',kind:'choice',print:'CHORUS',labels:['OFF','I','II','I+II'],led:'amber'});k(fxChorus,'chorusMix','Chorus mix',{size:40,group:'EFFECTS',print:'CHORUS MIX'});
+  const fxDelay=addRow(fxp.body,'s8-fx-row');
+  k(fxDelay,'delayTime','Delay time',{size:40,group:'EFFECTS',print:'TIME'});k(fxDelay,'delayFeedback','Feedback',{size:40,group:'EFFECTS',print:'FEEDBACK'});k(fxDelay,'delayMod','Modulation',{size:40,group:'EFFECTS',print:'MOD'});f(fxDelay,'delayMix','Delay mix',{group:'EFFECTS',height:52,print:'SEND'});
+  const fxBtns=addRow(fxp.body,'s8-btn-row');b(fxBtns,'delaySync','Tempo sync',{group:'EFFECTS',led:'amber'});b(fxBtns,'delayFreeze','Freeze',{group:'EFFECTS',led:'amber'});
+  const modp=addPanel(consoleTop,{title:'MODULATION',className:'s8-modassign'});
+  const modAssign=addButton(modp.body,{label:'MOD ASSIGN',toggle:false,led:'red',group:'MODULATION',onChange:()=>{this.renderHardwareMatrix();this.matrixDialog.showModal();}});modAssign.el.title='Open the 8 × 8 modulation matrix';
 
-  // ---- oscillators ----
-  const osc=addRow(p,'hp-main s8-osc');
-  const d1=addPanel(osc,{title:'DDS 1',sub:'oscillator · super wave',className:'s8-dds1'});
-  s(d1.body,'dds1Wave','Waveform',WAVES1,{group:'DDS 1',wide:true});s(d1.body,'dds1Range','Range',[64,32,16,8,4,2],{group:'DDS 1'});
-  s(d1.body,'altA','Wave A',Array.from({length:64},(_,i)=>i),{group:'DDS 1',labels:Array.from({length:64},(_,i)=>String(i+1))});s(d1.body,'altB','Wave B',Array.from({length:64},(_,i)=>i),{group:'DDS 1',labels:Array.from({length:64},(_,i)=>String(i+1))});
-  s(d1.body,'superMode','Super',['off','half','on'],{group:'DDS 1'});const d1knobs=addRow(d1.body,'s8-mini-knobs');k(d1knobs,'detune','Detune',{size:34,group:'DDS 1'});k(d1knobs,'dds1PulseWidth','Pulse width',{size:34,group:'DDS 1',fmt:v=>Math.round((.02+.96*v)*100)+'%'});k(d1knobs,'pwDrift','PW drift',{size:34,group:'DDS 1'});
-  const d2=addPanel(osc,{title:'DDS 2',sub:'second oscillator · modes',className:'s8-dds2'});
-  s(d2.body,'dds2Wave','Waveform',WAVES2,{group:'DDS 2',wide:true});s(d2.body,'dds2Range','Range',[32,16,8,4,2,'LFO'],{group:'DDS 2'});
-  s(d2.body,'dds2Mode','Mode',['normal','sync','ring','sub'],{group:'DDS 2'});s(d2.body,'subMode','Sub wave',['sine','square'],{group:'DDS 2'});
-  const d2knobs=addRow(d2.body,'s8-mini-knobs');k(d2knobs,'dds2Tune','Fine tune',{min:-7,max:7,step:.01,bipolar:true,size:34,group:'DDS 2',fmt:v=>Number(v).toFixed(1)});k(d2knobs,'crossMod','Cross mod',{size:34,group:'DDS 2'});k(d2knobs,'dds2PulseWidth','Pulse width',{size:34,group:'DDS 2',fmt:v=>Math.round((.02+.96*v)*100)+'%'});
-  const dm=addPanel(osc,{title:'DDS modulator',sub:'LFO 1 · ENV 1 · wave morph',className:'s8-ddsmod'});
-  const dmFaders=addRow(dm.body,'s8-faders');f(dmFaders,'lfo1PitchAmount','LFO 1',{group:'DDS MODULATOR',height:62});f(dmFaders,'env1PitchAmount','ENV 1',{group:'DDS MODULATOR',height:62});
-  s(dm.body,'oscPitchDestination','Pitch dest',['DDS 1','1+2','DDS 2'],{group:'DDS MODULATOR'});s(dm.body,'waveModSource','Wave source',['Manual','LFO 1','ENV 1'],{group:'DDS MODULATOR'});
-  k(dm.body,'waveMod','Wave / PWM',{group:'DDS MODULATOR'});
-  const mx=addPanel(osc,{title:'Mixer',sub:'DDS 1 ↔ DDS 2 · layer pan',className:'s8-mixer'});
-  k(mx.body,'mix','DDS 1 ↔ 2',{size:42,group:'MIXER'});k(mx.body,'pan','Layer pan',{size:36,bipolar:true,group:'MIXER'});
-
-  // ---- filter, envelopes, effects ----
-  const mid=addRow(p,'hp-main s8-mid');
-  const vcf=addPanel(mid,{title:'VCF',sub:'analog HPF · four-pole LPF',className:'s8-vcf'});
-  const vf=addRow(vcf.body,'s8-faders');
-  f(vf,'hpf','HPF',{group:'VCF',height:68});f(vf,'cutoff','LPF',{group:'VCF',height:68});f(vf,'resonance','Res',{group:'VCF',height:68});f(vf,'filterLfoAmount','LFO 1',{group:'VCF',height:68});f(vf,'filterOscAmount','DDS 2',{group:'VCF',height:68});
-  const vs=addRow(vcf.body,'s8-selects');
-  s(vs,'drive','Drive',['off','1','2'],{group:'VCF'});s(vs,'keyTrack','Key track',['off','half','on'],{group:'VCF'});s(vs,'filterMod','Env source',['env1','both','env2'],{group:'VCF'});s(vs,'velocity','Velocity (VCA)',['off','half','on'],{group:'VCA'});
-  const envp=addPanel(mid,{title:'Envelopes',sub:'ENV 1 modulation · ENV 2 amplifier',className:'s8-env'});
-  const e1=document.createElement('div');e1.className='p3-col s8-env-col';envp.body.appendChild(e1);addLabel(e1,'ENV 1');
-  const e1f=addRow(e1,'hp-row-tight');[['env1Attack','A'],['env1Decay','D'],['env1Sustain','S'],['env1Release','R']].forEach(([key,l])=>f(e1f,key,l,{group:'ENVELOPE 1',height:80}));
-  const e1k=addRow(e1,'hp-row-tight');k(e1k,'env1AttackHold','A hold',{small:true,size:34,group:'ENVELOPE 1'});k(e1k,'env1DecayHold','D hold',{small:true,size:34,group:'ENVELOPE 1'});b(e1k,'env1Loop','Loop',{group:'ENVELOPE 1'});
-  const e2=document.createElement('div');e2.className='p3-col s8-env-col';envp.body.appendChild(e2);addLabel(e2,'ENV 2');
-  const e2f=addRow(e2,'hp-row-tight');[['env2Attack','A'],['env2Decay','D'],['env2Sustain','S'],['env2Release','R']].forEach(([key,l])=>f(e2f,key,l,{group:'ENVELOPE 2',height:80}));
-  const e2k=addRow(e2,'hp-row-tight');k(e2k,'env2DecayHold','D hold',{small:true,size:34,group:'ENVELOPE 2'});
-  const fxp=addPanel(mid,{title:'Effects',sub:'chorus · stereo delay',className:'s8-fx'});
-  s(fxp.body,'chorus','Chorus',['off','I','II','both'],{group:'EFFECTS'});k(fxp.body,'chorusMix','Chorus mix',{size:42,group:'EFFECTS'});
-  addRow(fxp.body,'s8-fx-break');
-  k(fxp.body,'delayTime','Delay time',{size:42,group:'EFFECTS'});k(fxp.body,'delayFeedback','Feedback',{size:42,group:'EFFECTS'});k(fxp.body,'delayMod','Modulation',{size:42,group:'EFFECTS'});k(fxp.body,'delayMix','Delay mix',{size:42,group:'EFFECTS'});
-  b(fxp.body,'delaySync','Tempo sync',{group:'EFFECTS',led:'amber'});b(fxp.body,'delayFreeze','Freeze',{group:'EFFECTS',led:'amber'});
-
-  // ---- modulation: LFOs and bender ----
-  const mod=addRow(p,'hp-main s8-mod');
-  const l1=addPanel(mod,{title:'LFO 1',sub:'rate · delay · L/R phase',className:'s8-lfo1'});
-  s(l1.body,'lfo1Wave','Waveform',LFO_SHAPES,{group:'LFO 1',wide:true});s(l1.body,'lfo1Mode','Mode',['free','once','reset'],{group:'LFO 1'});
-  k(l1.body,'lfo1Rate','Rate',{size:36,group:'LFO 1'});k(l1.body,'lfo1Delay','Delay',{size:36,group:'LFO 1'});k(l1.body,'lrPhase','L/R phase',{size:36,group:'LFO 1'});
-  b(l1.body,'lfo1HighFreq','High freq',{group:'LFO 1',led:'amber'});b(l1.body,'lfo1KeyTrack','Key track',{group:'LFO 1',led:'amber'});
-  const l2=addPanel(mod,{title:'LFO 2 and bender',sub:'modulation · two-axis control',className:'s8-lfo2'});
-  s(l2.body,'lfo2Wave','Waveform',LFO_SHAPES,{group:'LFO 2',wide:true});s(l2.body,'lfo2Mode','Trigger',['trig','atTrig','onAtBend'],{group:'LFO 2',labels:['Always','Pressure','On bend']});
-  k(l2.body,'lfo2Rate','Rate',{size:36,group:'LFO 2'});k(l2.body,'lfo2Delay','Delay',{size:36,group:'LFO 2'});
-  const l2faders=addRow(l2.body,'s8-faders');
-  [['lfo2RateAmount','Rate mod'],['lfo2Dds','To DDS'],['lfo2Vcf','To VCF'],['lfo2Vca','To VCA'],['benderDds','Bend pitch'],['benderVcf','Bend VCF']].forEach(([key,l])=>f(l2faders,key,l,{group:'LFO 2',height:48}));
-
-  // ---- sequencer and arpeggiator ----
-  const seqp=addPanel(p,{title:'Sequencer and arpeggiator',sub:'64 steps per part · four pages of 16',className:'s8-seq'});
+  const seqp=addPanel(consoleRow,{title:'ARPEGGIATOR / SEQUENCER',className:'s8-seq'});
   const st=addRow(seqp.body,'s8-seq-top');
-  this.hwSeqPageButtons=[];const pages=document.createElement('div');pages.className='s8-pages';st.appendChild(pages);
+  const seqA=addRow(st,'s8-seq-group');
+  this.hwSeqPageButtons=[];const pages=document.createElement('div');pages.className='s8-pages';seqA.appendChild(pages);
   ['1-16','17-32','33-48','49-64'].forEach((label,i)=>{const c=addButton(pages,{label,value:i===0,led:'amber',group:'SEQUENCER',onChange:()=>{this.seqPage=i;this.renderSeq();}});c.el.addEventListener('click',()=>{this.seqPage=i;this.renderSeq();});this.hwSeqPageButtons.push(c);});
-  s(st,'seqLength','Length',Array.from({length:64},(_,i)=>i+1),{group:'SEQUENCER'});s(st,'seqMode','Step mode',['step','slide','accent','rest','length'],{group:'SEQUENCER'});
-  k(st,'seqBpm','Tempo',{min:40,max:240,step:1,size:42,group:'SEQUENCER',fmt:v=>String(Math.round(v))});k(st,'seqSwing','Swing',{size:42,group:'SEQUENCER'});
-  const play=b(st,'seqEnabled','Play',{group:'SEQUENCER',led:'green'});play.el.addEventListener('click',()=>this.engine.post({t:'transport',layer:this.active,play:!!this.p().seqEnabled}));
+  s(seqA,'seqLength','Length',Array.from({length:64},(_,i)=>i+1),{group:'SEQUENCER',print:'LENGTH'});
+  s(seqA,'seqMode','Step mode',['step','slide','accent','rest','length'],{group:'SEQUENCER',kind:'choice',print:'TRACK',labels:['STEP','SLIDE','ACCENT','REST','LENGTH'],led:'amber'});
+  k(seqA,'seqBpm','Tempo',{min:40,max:240,step:1,size:42,group:'SEQUENCER',print:'TEMPO',fmt:v=>String(Math.round(v))});k(seqA,'seqSwing','Swing',{size:36,group:'SEQUENCER',print:'SWING'});
+  const play=b(seqA,'seqEnabled','Play',{group:'SEQUENCER',led:'green'});play.el.addEventListener('click',()=>this.engine.post({t:'transport',layer:this.active,play:!!this.p().seqEnabled}));
   const sd=document.createElement('div');sd.className='s8-divider';st.appendChild(sd);
-  b(st,'arpEnabled','Arp on',{group:'ARPEGGIATOR',led:'green'});b(st,'arpHold','Hold',{group:'ARPEGGIATOR'});
-  s(st,'arpMode','Arp mode',['up','down','upDown','random','assign'],{group:'ARPEGGIATOR'});s(st,'arpDivision','Arp clock',[1,2,4,8,16],{group:'ARPEGGIATOR'});
-  k(st,'arpRange','Octaves',{min:1,max:4,step:1,size:42,group:'ARPEGGIATOR',fmt:v=>String(Math.round(v))});k(st,'arpSwing','Arp swing',{size:42,group:'ARPEGGIATOR'});
+  const seqB=addRow(st,'s8-seq-group');
+  b(seqB,'arpEnabled','Arp on',{group:'ARPEGGIATOR',led:'green'});b(seqB,'arpHold','Hold',{group:'ARPEGGIATOR'});
+  s(seqB,'arpMode','Arp mode',['up','down','upDown','random','assign'],{group:'ARPEGGIATOR',kind:'choice',print:'ARP MODE',labels:['UP','DOWN','U&D','RANDOM','ASSIGN'],led:'amber'});s(seqB,'arpDivision','Arp clock',[1,2,4,8,16],{group:'ARPEGGIATOR',print:'CLK DIV',labels:['1','2','4','8','16'],size:84});
+  k(seqB,'arpRange','Octaves',{min:1,max:4,step:1,size:40,group:'ARPEGGIATOR',print:'RANGE',fmt:v=>String(Math.round(v))});k(seqB,'arpSwing','Arp swing',{size:36,group:'ARPEGGIATOR',print:'ARP SWING'});
   const steps=document.createElement('div');steps.className='s8-steps';seqp.body.appendChild(steps);this.hwSeqButtons=[];
-  for(let i=0;i<16;i++){const c=addButton(steps,{label:String(i+1),value:false,led:'red',group:'SEQUENCER',midiId:'SUPER8:SEQ:STEP:'+i,onChange:()=>this.toggleSeqStep(i)});this.hwSeqButtons.push(c);this.hwControls.all.push(c);}
-  const seqMemory=addRow(seqp.body,'s8-seq-memory');s(seqMemory,'seqSlot','Memory slot',Array.from({length:16},(_,i)=>i),{group:'SEQUENCER',labels:Array.from({length:16},(_,i)=>String(i+1))});
+  const stepLegend='12345678ABCDEFGH';
+  for(let i=0;i<16;i++){const c=addButton(steps,{label:stepLegend[i],value:false,led:'red',group:'SEQUENCER',midiId:'SUPER8:SEQ:STEP:'+i,onChange:()=>this.toggleSeqStep(i)});this.hwSeqButtons.push(c);this.hwControls.all.push(c);}
+  const seqMemory=addRow(seqp.body,'s8-seq-memory');s(seqMemory,'seqSlot','Memory slot',Array.from({length:16},(_,i)=>i),{group:'SEQUENCER',print:'SEQ SLOT',labels:Array.from({length:16},(_,i)=>String(i+1))});
   const storeSeq=addButton(seqMemory,{label:'Store sequence',toggle:false,led:'amber',group:'SEQUENCER',onChange:()=>this.storeSequence()});const loadSeq=addButton(seqMemory,{label:'Load sequence',toggle:false,led:'green',group:'SEQUENCER',onChange:()=>this.loadSequence()});this.hwControls.all.push(storeSeq,loadSeq);
   b(seqMemory,'seqRecord','Record notes',{group:'SEQUENCER',led:'red'});
 
-  // ---- performance and keybed ----
-  const playRow=addRow(p,'hp-play');
-  const left=document.createElement('div');left.className='hp-wheels s8-bender-block';playRow.appendChild(left);
+  // ---- performance section (left of the keyboard) and keybed ----
+  const playRow=addRow(p,'s8-play');
+  const performanceBay=document.createElement('div');performanceBay.className='s8-performance-bay';playRow.appendChild(performanceBay);
+  const perf=addPanel(performanceBay,{title:'PERFORMANCE',className:'s8-perf'});
+  const perfRow=addRow(perf.body,'s8-perf-row');
+  const left=document.createElement('div');left.className='hp-wheels s8-bender-block';perfRow.appendChild(left);
   const pad=document.createElement('div');pad.className='hp-super8-bender-pad';pad.tabIndex=0;pad.setAttribute('role','group');pad.setAttribute('aria-label','Bender X pitch, Y pressure');
   const padCross=document.createElement('i');padCross.className='hp-super8-bender-cross';const padDot=document.createElement('i');padDot.className='hp-super8-bender-dot';pad.append(padCross,padDot);
   const padCaption=document.createElement('span');padCaption.className='hp-super8-bender-caption';padCaption.textContent='PITCH  ←  X  →    ·    PRESSURE  Y';
@@ -297,56 +332,24 @@ class Super8App{
   const finishBender=e=>{if(e.pointerId!==benderPointer)return;benderPointer=null;this.patch.benderX=0;this.patch.benderY=0;renderBender();post();};pad.addEventListener('pointerup',finishBender);pad.addEventListener('pointercancel',finishBender);
   pad.addEventListener('keydown',e=>{const step=e.shiftKey?.2:.05;if(e.key==='ArrowLeft')this.patch.benderX-=step;else if(e.key==='ArrowRight')this.patch.benderX+=step;else if(e.key==='ArrowUp')this.patch.benderY+=step;else if(e.key==='ArrowDown')this.patch.benderY-=step;else return;this.patch.benderX=Math.max(-1,Math.min(1,this.patch.benderX));this.patch.benderY=Math.max(0,Math.min(1,this.patch.benderY));renderBender();post();e.preventDefault();});
   this.renderHardwareBender=renderBender;renderBender();
+  const bendFaders=addRow(perfRow,'s8-faders s8-bend-faders');f(bendFaders,'benderDds','Bend pitch',{group:'LFO 2',height:64,print:'BEND DDS'});f(bendFaders,'benderVcf','Bend VCF',{group:'LFO 2',height:64,print:'BEND VCF'});
+  const perfKnobs=addRow(perfRow,'s8-perf-controls');
+  this.hwOctave=addS8Octave(perfKnobs,{label:'OCTAVE',onStep:dir=>{const t=Math.max(-24,Math.min(24,Math.round(this.p().transpose/12)*12+dir*12));this.set('transpose',t);transposeKnob.setValue(t);this.syncOctave();show('Transpose')((t>0?'+':'')+t);}});
+  f(perfKnobs,'portamento','Portamento',{group:'PERFORMANCE',height:64,print:'PORTAMENTO'});
+  const transposeKnob=k(perfKnobs,'transpose','Transpose',{min:-24,max:24,step:1,size:36,bipolar:true,group:'PERFORMANCE',print:'TRANSPOSE',fmt:v=>(v>0?'+':'')+Math.round(v),after:()=>this.syncOctave()});k(perfKnobs,'bendRange','Bend range',{min:1,max:12,step:1,size:34,group:'PERFORMANCE',print:'BEND RANGE',fmt:v=>String(Math.round(v))});
+  this.syncOctave=()=>{const t=Math.round(this.p().transpose);this.hwOctave.setLevel(t%12===0?t/12:99);};
+  const l2=addPanel(performanceBay,{title:'LFO 2',className:'s8-lfo2'});
+  const l2sw=addRow(l2.body,'s8-sw-row');
+  s(l2sw,'lfo2Wave','Waveform',LFO_SHAPES,{group:'LFO 2',print:'WAVEFORM',icons:LFO_SHAPES,size:96});s(l2sw,'lfo2Mode','Trigger',['trig','atTrig','onAtBend'],{group:'LFO 2',kind:'toggle',print:'TRIGGER',labels:['TRIG','AT+TRIG','ON']});
+  const l2faders=addRow(l2.body,'s8-faders');
+  [['lfo2Rate','Rate','RATE'],['lfo2Delay','Delay','DELAY'],['lfo2RateAmount','Rate mod','RATE MOD'],['lfo2Dds','To DDS','DDS'],['lfo2Vcf','To VCF','VCF'],['lfo2Vca','To VCA','VCA']].forEach(([key,l,pr2])=>f(l2faders,key,l,{group:'LFO 2',height:64,print:pr2}));
   this.hwKeyboard=addKeyboard(playRow,{firstNote:36,count:61,keyColor:'silver',onNoteOn:(n,v)=>this.perf.noteOn(n,v,'ui'),onNoteOff:n=>this.perf.noteOff(n,'ui'),onAftertouch:(n,v)=>this.engine.post({t:'polyAt',note:n,value:v,channel:1})});
+  const keyArea=document.createElement('div');keyArea.className='s8-key-area';keyArea.appendChild(this.hwKeyboard.el);playRow.appendChild(keyArea);
 
-  // Assemble the controls into the same physical zones as the Super 8 reference.
-  const vent=document.createElement('div');vent.className='s8-vent';vent.setAttribute('aria-hidden','true');
-  const upperRow=document.createElement('div');upperRow.className='hp-row s8-upper';
-  const vol=addPanel(upperRow,{title:'VOL',className:'s8-vol'});
-  [...master.children].forEach(control=>vol.body.appendChild(control));
-  [d1,dm,d2,mx,vcf,envp].forEach(section=>upperRow.appendChild(section));
-
-  const consoleRow=document.createElement('div');consoleRow.className='hp-row s8-console-row';
-  [part,fxp,seqp].forEach(section=>consoleRow.appendChild(section));
-  st.insertBefore(this.hwDisplay.el,st.firstChild);
-
-  // The two LFOs get a dedicated full-width bank beneath the sequencer.
-  // They must not share the narrow performance-bay column with the bender.
-  const modRow=addRow(p,'s8-mod-row');
-  [l1,l2].forEach(section=>modRow.appendChild(section));
-
-  // Right-hand fascia branding balances the compact LFO bank and mirrors
-  // the restrained UDO Audio / SUPER 8 wordmark on the real instrument.
-  const modBrand=document.createElement('div');modBrand.className='s8-mod-brand';
-  const modBrandTop=document.createElement('div');modBrandTop.className='s8-mod-brand-top';
-  const modBrandLogo=document.createElement('img');modBrandLogo.src='/ui/Logos/UDO_logo.png';modBrandLogo.alt='UDO Audio';modBrandLogo.draggable=false;
-  modBrandTop.appendChild(modBrandLogo);
-  const modBrandRule=document.createElement('span');modBrandRule.className='s8-mod-brand-rule';modBrandTop.appendChild(modBrandRule);
-  const modBrandCopy=document.createElement('div');modBrandCopy.className='s8-mod-brand-copy';
-  const modBrandName=document.createElement('strong');modBrandName.innerHTML='SUPER 8';modBrandCopy.appendChild(modBrandName);
-  const modBrandType=document.createElement('span');modBrandType.textContent='16-VOICE BINAURAL ANALOG-HYBRID SYNTHESIZER';modBrandCopy.appendChild(modBrandType);
-  const modBrandBy=document.createElement('small');modBrandBy.textContent='';modBrandCopy.appendChild(modBrandBy);
-  modBrand.append(modBrandTop,modBrandCopy);
-  const modBrandFoot=document.createElement('div');modBrandFoot.className='s8-mod-brand-foot';
-  const modBrandLed=document.createElement('i');modBrandLed.setAttribute('aria-hidden','true');modBrandFoot.appendChild(modBrandLed);
-  const modBrandFootText=document.createElement('span');modBrandFootText.textContent='DUAL-LAYER PERFORMANCE INSTRUMENT';modBrandFoot.appendChild(modBrandFootText);
-  modBrand.appendChild(modBrandFoot);
-  modRow.appendChild(modBrand);
-
-  const performanceBay=document.createElement('div');performanceBay.className='s8-performance-bay';
-  performanceBay.appendChild(left);
-  const keyArea=document.createElement('div');keyArea.className='s8-key-area';
-  keyArea.appendChild(this.hwKeyboard.el);
-  playRow.replaceChildren(performanceBay,keyArea);
-  p.insertBefore(vent,p.firstChild);
-  p.insertBefore(upperRow,vent.nextSibling);
-  p.insertBefore(consoleRow,upperRow.nextSibling);
-  p.appendChild(modRow);
-  p.appendChild(playRow);
-  top.remove();osc.remove();mid.remove();mod.remove();
-
-  // ---- memory and tools ----
-  const footer=document.createElement('div');footer.className='hp-footer hp-super8-hardware-footer';p.appendChild(footer);
+  // ---- Overture tray: readout, memory and tools (not part of the hardware) ----
+  const tray=document.createElement('div');tray.className='s8-tray';hw.stage.appendChild(tray);
+  tray.appendChild(this.hwDisplay.el);
+  const footer=document.createElement('div');footer.className='hp-footer hp-super8-hardware-footer';tray.appendChild(footer);
   this.hwPresets=document.createElement('select');this.hwPresets.setAttribute('aria-label','Performance');footer.appendChild(this.hwPresets);
   this.hwPresets.addEventListener('change',()=>this.presets.load(this.hwPresets.value));
   const action=(label,fn)=>{const a=document.createElement('button');a.type='button';a.className='hp-action';a.textContent=label;a.addEventListener('click',fn);footer.appendChild(a);return a;};
@@ -398,7 +401,7 @@ class Super8App{
    this.hwControls.faders.forEach(({key,control})=>control.setValue(this.p()[key],true));
    this.hwControls.buttons.forEach(({key,control,global})=>{const o=global?this.patch:this.p();if(key in o)control.setValue(o[key],true);});
    this.hwControls.selects.forEach(({key,control,global})=>{const o=global?this.patch:this.p();if(key in o)control.setValue(o[key]);});
-   this.renderHardwareBender();
+   this.renderHardwareBender();this.syncOctave?.();
    this.layerButtonsHardware.forEach((c,i)=>c.setValue(i===this.active,true));
    this.refreshHardwareLayerList();this.renderSeq();this.renderHardwareMatrix();
   };

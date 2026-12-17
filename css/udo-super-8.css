@@ -1,49 +1,172 @@
-/* UDO Super 8: page background and layout rules. Skin variables live in hardware-panel.css (.hp-super8). */
-.super8-body{background:radial-gradient(ellipse at 50% -10%,#f1f2f4 0%,#aeb3ba 70%);color:#1b1d21}
+/* ==========================================================================
+   UDO Audio Super 8 faceplate.
+   Reference: white chassis with red section frames and black printed legends, no screen.
+   One shared row of faders, rotary switches and toggle switches shapes both layers; the
+   lower row holds the layer, voice assign, effects, modulation and arpeggiator/sequencer
+   sections; the performance section (bender, octave lever, portamento, LFO 2) sits left of
+   the 61-note keyboard. The Overture readout and memory tools live in a tray below the chassis.
+   ========================================================================== */
+.super8-body{background:radial-gradient(ellipse at 50% -12%,#575c62 0%,#2a2d31 55%,#17191c 100%);color:#e9eaeb;font-family:InterLocal,Figtree,sans-serif}
 
-.s8-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:2px 4px 4px}
-.s8-brand{display:flex;align-items:center;gap:16px;min-width:0}
-.s8-brand img{height:34px;width:auto;object-fit:contain}
-.s8-model{display:grid;gap:2px}
-.s8-model strong{font:800 24px/1 InterLocal,Figtree,sans-serif;letter-spacing:.16em;color:var(--hp-ink)}
-.s8-model span{font:500 10px 'DM Mono',monospace;color:var(--hp-muted)}
-.s8-master{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px 16px}
-
-.s8-part-row,.s8-seq-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
-.s8-pages{display:flex;gap:6px}
-.s8-divider{width:1px;align-self:stretch;background:var(--hp-line);margin:0 4px}
-.s8-selects{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center}
-.s8-steps{display:grid;grid-template-columns:repeat(16,minmax(30px,1fr));gap:6px;padding-top:6px;width:min(100%,900px);margin-inline:auto}
-.s8-steps .hp-btn{min-width:0}
-.s8-steps .hp-button{width:100%;max-width:44px;height:26px}
-.s8-steps .is-accent .hp-button,.s8-steps .is-accent.hp-button{box-shadow:0 0 0 2px var(--hp-accent,#e8552a)}
-.s8-steps .is-slide .hp-button,.s8-steps .is-slide.hp-button{border-bottom:3px solid var(--hp-accent,#e8552a)}
-.p3-col{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
-.p3-col>.hp-label{color:var(--hp-ink);font-weight:700;letter-spacing:.12em}
-.p3-break{flex-basis:100%;height:0;padding:0}
-
-.s8-osc,.s8-mid,.s8-mod{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:stretch}
-.s8-osc>.hp-group{grid-column:span 3}
-.s8-mid>.s8-vcf{grid-column:span 4}.s8-mid>.s8-env{grid-column:span 5}.s8-mid>.s8-fx{grid-column:span 3}
-.s8-mod>.s8-lfo1{grid-column:span 5}.s8-mod>.s8-lfo2{grid-column:span 7}
-.s8-env .hp-group-body{align-items:center;justify-content:center;flex-wrap:nowrap;gap:0 14px}
-.s8-env-col+.s8-env-col{padding-left:12px;border-left:1px solid var(--hp-line)}
-.s8-env-col .hp-row{flex-wrap:nowrap;gap:2px}.s8-env-col .hp-fader{width:30px}
-.s8-fx .hp-group-body,.s8-lfo2 .hp-group-body,.s8-lfo1 .hp-group-body{align-items:center;justify-content:center}
-@media(max-width:1280px){
- .s8-osc>.hp-group{grid-column:span 6}
- .s8-mid>.hp-group{grid-column:span 12}
- .s8-mod>.hp-group{grid-column:span 12}
- .s8-env .hp-group-body{flex-wrap:wrap}
+.hp-stage.hp-super8-stage{
+ --hp-ink:#1c1e21;--hp-muted:#5b5f64;--hp-line:#c8232c;--hp-accent:#c8232c;--hp-section:#eceae6;--hp-head:#eceae6;--hp-control:#f4f3ef;--hp-display:#ff5a3c;
+ --s8-panel:#eceae6;--s8-red:#c8232c;--s8-ink:#1c1e21;--s8-muted:#5b5f64;
 }
-@media(max-width:760px){.s8-osc>.hp-group{grid-column:span 12}}
+.hp-super8-stage > .hp-info{background:#15181b;border:1px solid #2b3036;border-radius:5px;color:#d6d9dc;box-shadow:0 6px 18px #0006}
+.hp-super8-stage > .hp-info .hp-info-program{color:#f2f3f4}
 
-.s8-bender-block{display:flex;flex-direction:column;align-items:center;gap:8px}
-.hp-super8-bender-pad{position:relative;width:150px;height:120px;border:1px solid var(--hp-line);border-radius:4px;background:linear-gradient(#fafafb,#cfd3d8);touch-action:none;cursor:crosshair;outline-offset:2px}
-.hp-super8-bender-cross{position:absolute;inset:0;background:linear-gradient(var(--hp-line),var(--hp-line)) center/1px 100% no-repeat,linear-gradient(var(--hp-line),var(--hp-line)) center/100% 1px no-repeat}
-.hp-super8-bender-dot{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--hp-accent,#e8552a);box-shadow:0 1px 4px #0006;left:50%;top:100%;pointer-events:none}
-.hp-super8-bender-caption{font:500 9px 'DM Mono',monospace;color:var(--hp-muted);white-space:pre}
+/* ---------- chassis ---------- */
+.hp-super8,.hp-super8 *{box-sizing:border-box}
+.hp-super8{gap:12px;padding:clamp(10px,1.4vw,20px);border:1px solid #b4b6b2;border-radius:7px;color:var(--s8-ink);background:var(--s8-panel);
+ box-shadow:0 30px 70px #000a,0 1px 0 #fff inset,0 -5px 0 #0000001c inset,0 0 0 1px #0000002e}
+.hp-super8 .hp-row{display:flex;flex-wrap:wrap;gap:10px}
 
+/* ---------- brand strip ---------- */
+.hp-super8 .s8-brand{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding:0 4px 10px;border-bottom:3px solid var(--s8-red)}
+.s8-wordmark{flex:1 1 auto;display:flex;align-items:center;gap:18px;min-width:0}
+.s8-wordmark img{height:32px;width:auto;object-fit:contain}
+.s8-model{display:grid;gap:3px}
+.s8-model strong{font:800 24px/1 InterLocal,Figtree,sans-serif;letter-spacing:.2em;color:var(--s8-ink)}
+.s8-model span{font:600 7.5px/1.2 Saira,InterLocal,sans-serif;letter-spacing:.16em;color:var(--s8-muted)}
+.hp-super8 .s8-master{width:auto;flex:0 0 auto;flex-wrap:nowrap;align-items:flex-end;justify-content:flex-end;gap:16px}
+
+/* ---------- printed legends ---------- */
+.s8-print{display:block;max-width:64px;color:var(--s8-ink);font:700 6.8px/1.15 Saira,InterLocal,sans-serif;letter-spacing:.07em;text-align:center;text-transform:uppercase;pointer-events:none}
+.hp-super8 .hp-button-label{color:var(--s8-ink)!important;font:700 6.8px/1.15 Saira,InterLocal,sans-serif!important;letter-spacing:.06em;text-transform:uppercase;max-width:58px}
+
+/* ---------- sections: red frame with the legend printed over the top rule ---------- */
+.hp-super8 .hp-group{position:relative;width:auto;flex:1 1 auto;margin-top:7px;padding:14px 10px 10px;border:1.5px solid var(--s8-red);border-radius:3px;background:transparent;box-shadow:none}
+.hp-super8 .hp-group-head{position:absolute;top:-8px;left:9px;min-height:0;padding:0 6px;border:0;background:var(--s8-panel)}
+.hp-super8 .hp-group-title{color:var(--s8-ink);font:800 8.5px/1.2 InterLocal,Figtree,sans-serif;letter-spacing:.16em}
+.hp-super8 .hp-group{display:flex;flex-direction:column}
+.hp-super8 .hp-group-body{flex:1 1 auto;gap:12px 14px;padding:2px 0 0;align-items:flex-end;align-content:center;justify-content:center}
+.s8-upper{display:flex;flex-direction:column;gap:6px;width:100%}
+.hp-super8 .s8-row{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px;width:100%}
+.s8-sw-row,.s8-mini-knobs,.s8-btn-row,.s8-fx-row,.s8-part-row,.s8-seq-memory,.s8-env-extra,.s8-perf-controls,.s8-perf-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:10px 14px;width:100%}
+.hp-super8 .s8-seq-group{width:auto}
+.s8-seq-group{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:10px 14px}
+.s8-faders,.s8-env-faders{display:flex;flex-wrap:nowrap;align-items:flex-end;justify-content:center;gap:7px;width:100%}
+.hp-super8 .s8-dds1,.hp-super8 .s8-dds2{flex:1.1 1 250px}.hp-super8 .s8-ddsmod{flex:1.1 1 250px}.hp-super8 .s8-mixer{flex:0 1 120px}
+.hp-super8 .s8-mixer .hp-group-body{flex-direction:column;align-items:center}
+.hp-super8 .s8-vcf{flex:1.3 1 290px}.hp-super8 .s8-vca{flex:0 1 96px}.hp-super8 .s8-env{flex:1.6 1 380px}.hp-super8 .s8-lfo1{flex:1 1 220px}
+.hp-super8 .s8-env .hp-group-body{flex-wrap:nowrap;justify-content:space-around;align-items:stretch}
+.s8-env-col{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1 1 0}
+.s8-env-col+.s8-env-col{padding-left:12px;border-left:1px solid #c8232c66}
+.s8-env-name{color:var(--s8-ink);font:800 7.5px/1 Saira,sans-serif;letter-spacing:.16em}
+.hp-super8 .s8-fx{flex:2 1 330px}.hp-super8 .s8-part{flex:1.6 1 300px}.hp-super8 .s8-voice{flex:1.3 1 260px}.hp-super8 .s8-modassign{flex:0 1 118px;min-width:118px}
+.s8-console-row{display:flex;flex-direction:column;gap:6px;width:100%}
+.s8-seq-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:12px 22px;width:100%}
+.s8-divider{align-self:stretch;width:1px;background:#c8232c66}
+.s8-pages{display:flex;gap:5px}
+.s8-steps{display:grid;grid-template-columns:repeat(16,minmax(28px,1fr));gap:6px;width:min(100%,900px);margin:10px auto 2px}
+.s8-steps .hp-btn{min-width:0;width:100%}
+.s8-steps .hp-button{width:100%;max-width:42px;height:24px}
+.s8-steps .is-accent .hp-button,.s8-steps .is-accent.hp-button{box-shadow:0 0 0 2px var(--s8-red),0 2px 0 #9b9d99}
+.s8-steps .is-slide .hp-button,.s8-steps .is-slide.hp-button{border-bottom:3px solid var(--s8-red)}
+.s8-choice{display:flex;flex-direction:column;align-items:center;gap:5px}
+.s8-choice-items{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:5px}
+
+/* ---------- LED push buttons ---------- */
+.hp-super8 .hp-btn{min-width:28px;gap:4px}
+.hp-super8 .hp-button{width:30px;height:19px;border:1px solid #858783;border-radius:2px;background:linear-gradient(#f7f7f4,#d2d2cd);box-shadow:0 2px 0 #9a9c98,0 3px 3px #0003,inset 0 1px #fff}
+.hp-super8 .hp-button:active{transform:translateY(1px);box-shadow:0 1px 0 #9a9c98,inset 0 1px #fff}
+.hp-super8 .hp-button.is-on{border-color:#858783}
+.hp-super8 .hp-button-led{width:6px;height:6px;background:#6a2a2a;box-shadow:inset 0 0 2px #000a}
+.hp-super8 .hp-button-led-amber{background:#6b4f1d}.hp-super8 .hp-button-led-green{background:#245a38}
+.hp-super8 .hp-button.is-on .hp-button-led{background:var(--led);box-shadow:0 0 5px var(--led),0 0 10px color-mix(in srgb,var(--led) 55%,transparent)}
+.hp-super8 .hp-button-led-red{--led:#ff2b1f}.hp-super8 .hp-button-led-amber{--led:#ffb52e}.hp-super8 .hp-button-led-green{--led:#2fdc72}
+
+/* ---------- rotary controls ---------- */
+.s8-knob{display:flex;flex-direction:column;align-items:center;gap:3px;width:var(--size,44px);min-width:var(--size,44px);cursor:ns-resize;touch-action:none;outline:none}
+.s8-knob-art{display:block;width:var(--size,44px);height:var(--size,44px);overflow:visible}
+.s8-tick{stroke:var(--s8-ink);stroke-width:1.5;opacity:.55}.s8-tick.is-major{stroke-width:2.2;opacity:.9}
+.s8-knob-shadow{fill:#000;opacity:.25}
+.s8-knob-skirt{fill:#141517;stroke:#000;stroke-width:1}
+.s8-knob-cap{fill:#2c2e32;stroke:#4a4d52;stroke-width:.8}
+.s8-knob-dish{fill:#222428;stroke:#0d0e0f;stroke-width:1}
+.s8-pointer{stroke:#f4f4f2;stroke-width:3.4;stroke-linecap:round}
+.s8-knob:focus-visible,.s8-rotary:focus-visible,.s8-fader:focus-visible,.s8-toggle:focus-visible,.s8-octave:focus-visible{outline:2px solid var(--s8-red);outline-offset:3px;border-radius:3px}
+.s8-knob.is-turning .s8-knob-cap{fill:#3a3d42}
+.s8-knob.is-bipolar .s8-tick.is-major{stroke:var(--s8-red)}
+
+/* ---------- rotary switches ---------- */
+.s8-rotary{display:flex;flex-direction:column;align-items:center;gap:2px;width:var(--size,92px);cursor:ns-resize;touch-action:none;outline:none}
+.s8-rotary-art{display:block;width:var(--size,92px);height:var(--size,92px);overflow:visible}
+.s8-rotary.is-readout .s8-rotary-art{margin-bottom:-6px}
+.s8-rtext{font:700 10.5px Saira,InterLocal,sans-serif;fill:var(--s8-ink);opacity:.62}
+.s8-rglyph{fill:none;stroke:var(--s8-ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
+.s8-rlabel.is-on .s8-rtext{fill:var(--s8-red);opacity:1}.s8-rlabel.is-on .s8-rglyph{stroke:var(--s8-red);stroke-width:2.1;opacity:1}
+.s8-rhit{fill:transparent;cursor:pointer}
+.s8-rtick{stroke:var(--s8-ink);stroke-width:1.2;opacity:.5}
+.s8-readout{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:2px 5px;border-radius:2px;background:#16181a;color:#ff4a36;font:700 9.5px/1 'DM Mono',monospace;text-shadow:0 0 5px #ff4a36aa;box-shadow:inset 0 0 4px #000;cursor:pointer}
+.s8-rotary.is-turning .s8-knob-cap{fill:#3a3d42}
+
+/* ---------- toggle switches ---------- */
+.s8-toggle{display:flex;flex-direction:column;align-items:center;gap:4px;outline:none}
+.s8-toggle-body{display:flex;align-items:stretch;gap:3px}
+.s8-toggle-lever{width:28px;flex:0 0 28px;height:50px;cursor:pointer}
+.s8-toggle-art{display:block;width:100%;height:100%;overflow:visible}
+.s8-toggle-nut{fill:#a9acae;stroke:#5d6063;stroke-width:1}
+.s8-toggle-shaft{fill:#d7d9db;stroke:#707376;stroke-width:.8}
+.s8-toggle-tip{fill:#17181a;stroke:#000;stroke-width:.8}
+.s8-toggle-stem{transition:transform .08s ease-out}
+.s8-toggle-labels{display:flex;flex-direction:column;justify-content:space-between;height:50px;padding:2px 0}
+.s8-toggle-pos{display:block;padding:0 0 0 7px;border:0;background:none;color:var(--s8-muted);font:700 6.6px/1 Saira,InterLocal,sans-serif;letter-spacing:.06em;text-align:left;cursor:pointer;position:relative;white-space:nowrap}
+.s8-toggle-pos::before{content:'';position:absolute;left:0;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:#0003}
+.s8-toggle-pos.is-on{color:var(--s8-ink)}.s8-toggle-pos.is-on::before{background:var(--s8-red);box-shadow:0 0 4px #c8232c99}
+
+/* ---------- octave lever ---------- */
+.s8-octave{display:flex;flex-direction:column;align-items:center;gap:3px;outline:none}
+.s8-octave-leds{display:flex;gap:4px}
+.s8-octave-cell{display:flex;flex-direction:column;align-items:center;gap:2px}
+.s8-octave-cell b{font:700 6px/1 Saira,sans-serif;color:var(--s8-muted)}
+.s8-octave-led{display:block;width:6px;height:6px;border-radius:50%;background:#6a2a2a;box-shadow:inset 0 0 2px #000a}
+.s8-octave-cell.is-on .s8-octave-led{background:#ff2b1f;box-shadow:0 0 5px #ff2b1f,0 0 10px #ff2b1f88}
+
+/* ---------- faders ---------- */
+.s8-fader{display:flex;flex-direction:column;align-items:center;gap:3px;width:auto;min-width:32px;cursor:pointer;touch-action:none;outline:none}
+.s8-fader-track{position:relative;width:30px;height:var(--h,84px);margin:9px 0 8px}
+.s8-fader-scale{position:absolute;left:0;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.s8-fader-tick{display:block;width:4px;height:1px;background:var(--s8-ink);opacity:.6}.s8-fader-tick.is-major{width:7px;opacity:.95}
+.s8-fader-slot{position:absolute;left:55%;top:0;bottom:0;width:5px;margin-left:-2.5px;border-radius:3px;background:linear-gradient(90deg,#000,#2b2d30 55%,#000);box-shadow:0 1px 0 #fff,inset 0 0 2px #000}
+.s8-fader-cap{position:absolute;left:55%;width:22px;height:15px;margin-left:-11px;transform:translateY(-50%);border:1px solid #7b7d79;border-radius:2px;background:linear-gradient(#fbfbf8,#d6d6d0 55%,#bfbfb9);box-shadow:0 2px 3px #0006,inset 0 1px #fff}
+.s8-fader-cap-line{position:absolute;left:3px;right:3px;top:50%;height:2px;margin-top:-1px;background:#1b1c1e;border-radius:1px}
+.s8-cap-red .s8-fader-cap{border-color:#7a1117;background:linear-gradient(#e8434b,#c8232c 55%,#97171d)}.s8-cap-red .s8-fader-cap-line{background:#fff}
+.s8-fader.is-moving .s8-fader-cap{box-shadow:0 1px 2px #0008,0 0 0 2px #c8232c55,inset 0 1px #fff}
+
+/* ---------- performance section ---------- */
+.s8-play{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px;width:100%}
+.s8-performance-bay{display:flex;flex:1 1 100%;flex-wrap:wrap;align-items:stretch;gap:10px;min-width:0}
+.hp-super8 .s8-perf{flex:1.15 1 440px;width:auto}.hp-super8 .s8-lfo2{flex:1 1 400px;width:auto}
+.s8-perf-row{flex-wrap:nowrap;justify-content:center;align-items:flex-end;width:auto}
+.s8-perf-controls{width:auto;flex-wrap:wrap;max-width:210px;justify-content:center}
+.s8-bend-faders{width:auto}
+.hp-super8 .s8-bender-block{display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 auto}
+.hp-super8-bender-pad{position:relative;width:132px;height:100px;border:1px solid #000;border-radius:14px;background:radial-gradient(ellipse at 50% 35%,#2c2e31,#0c0d0e 78%);box-shadow:inset 0 3px 8px #000,0 1px 0 #fff,0 0 0 3px #d4d2cd;margin-bottom:16px;touch-action:none;cursor:grab;outline-offset:5px}
+.hp-super8-bender-cross{position:absolute;inset:10px;pointer-events:none;background:linear-gradient(#ffffff22,#ffffff22) center/1px 100% no-repeat,linear-gradient(#ffffff22,#ffffff22) center/100% 1px no-repeat}
+.hp-super8-bender-dot{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:1px solid #000;background:radial-gradient(circle at 36% 30%,#7b7e84,#2a2c30 55%,#0b0c0d);box-shadow:0 4px 7px #000c,inset 0 1px #ffffff40;left:50%;top:100%;pointer-events:none}
+.hp-super8-bender-caption{max-width:150px;color:var(--s8-ink);font:700 6.8px/1.3 Saira,sans-serif;letter-spacing:.1em;text-align:center;white-space:pre-wrap}
+.s8-key-area{flex:1 1 100%;min-width:0;display:flex;align-items:stretch}
+.hp-super8 .hp-keybed{flex:1 1 auto;width:100%;height:clamp(118px,12.5vw,156px);margin:0;border:0;border-top:6px solid #17181a;border-radius:2px;background:#0b0c0d;box-shadow:0 4px 10px #0006,inset 0 2px 5px #000}
+.hp-super8 .hp-key-white{border:1px solid #9c9d99;border-top:0;border-radius:0 0 3px 3px;background:linear-gradient(100deg,#e6e5e0,#fdfdfb 18%,#fff 58%,#e2e1dc);box-shadow:inset 1px 0 #fff,inset 0 -7px 6px #0000001c,0 2px 2px #0008}
+.hp-super8 .hp-key-black{height:62%;border:1px solid #000;border-radius:0 0 3px 3px;background:linear-gradient(100deg,#000,#3a3d41 36%,#16181a 72%,#000);box-shadow:2px 4px 5px #000b,inset 1px 0 #ffffff28,inset 0 -4px 3px #000}
+.hp-super8 .hp-key.active.hp-key-white{background:linear-gradient(#ffd0cb,#e8574c)}
+.hp-super8 .hp-key.active.hp-key-black{background:linear-gradient(#d8453b,#4a110d)}
+.hp-super8 .hp-key-mark{color:#6f716e}
+
+/* ---------- Overture tray (readout + memory tools; not hardware) ---------- */
+.s8-tray{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;width:100%;margin-top:12px;padding:9px 12px;border:1px solid #2b3036;border-radius:5px;background:#15181b;box-shadow:0 8px 20px #0005}
+.s8-tray .hp-display{flex:0 1 300px;min-width:210px}
+.s8-tray .hp-footer{flex:1 1 420px;width:auto;padding:0}
+.s8-tray .hp-footer select{border-color:#454b52;background:#23272b;color:#e6e8ea}
+.s8-tray .hp-action{border-color:#454b52;background:linear-gradient(#2c3136,#22262a);color:#e6e8ea}
+.s8-tray .hp-action:hover{border-color:#c8232c}
+
+@media(max-width:900px){.s8-perf-row{flex-wrap:wrap;justify-content:center}.s8-performance-bay{width:100%}.hp-super8 .s8-perf,.hp-super8 .s8-lfo2{flex:1 1 280px}}
+@media(max-width:700px){.s8-steps{grid-template-columns:repeat(8,minmax(0,1fr))}.s8-faders{flex-wrap:wrap}.hp-super8 .s8-master{flex-wrap:wrap}.hp-super8 .s8-env .hp-group-body{flex-wrap:wrap}.s8-env-col+.s8-env-col{border-left:0;padding-left:0}}
+@media(prefers-reduced-motion:reduce){.s8-toggle-stem{transition:none}}
+
+/* ---------- modulation matrix dialog and wave import ---------- */
 .hp-super8-wave-import{position:relative;cursor:pointer}
 .hp-super8-wave-import input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 
@@ -58,1527 +181,3 @@
 .hp-super8-matrix-grid button{height:30px;border:1px solid #9aa0a8;border-radius:3px;background:#fff;cursor:pointer;font:14px 'DM Mono',monospace}
 .hp-super8-matrix-grid button[data-value^="0."],.hp-super8-matrix-grid button[data-value="0.6"]{background:#ffd9cc}
 .hp-super8-matrix-grid button[data-value^="-"]{background:#cfe2ff}
-@media(max-width:700px){.s8-steps,.p3-steps{grid-template-columns:repeat(8,minmax(0,1fr))}}
-
-
-/* ==========================================================================
-   UDO SUPER 8 — white folded-metal chassis, red section rails and black controls.
-   The DOM is arranged as a long upper control bank, a narrow sequencer strip,
-   then the left performance bay and the 61-key lower rail.
-   ========================================================================== */
-.super8-body {
-  background:
-    radial-gradient(ellipse at 50% -22%, #ffffff 0%, #eceeec 54%, #cdd1d0 100%);
-  color: #1c2023;
-  font-family: InterLocal, Figtree, sans-serif;
-}
-.hp-stage.hp-super8-stage {
-  width: min(1740px, calc(100vw - 24px));
-  max-width: calc(100vw - 24px);
-  align-items: stretch;
-  flex: 0 1 auto;
-}
-.hp-super8-stage {
-  --hp-ink: #252a2d;
-  --hp-muted: #72797d;
-  --hp-line: #a4aaad;
-  --hp-section: #eef0ef;
-  --hp-head: #db4b32;
-  --hp-control: #fafbf9;
-  --hp-accent: #db4932;
-  --hp-display: #ff7957;
-  --hp-cap-hi: #ffffff;
-  --hp-cap-mid: #c8cdce;
-  --hp-cap-lo: #687177;
-  --hp-skirt: #384047;
-  --hp-cap-edge: #22292e;
-}
-.hp-super8-stage .hp-info {
-  width: 100%;
-  border: 1px solid #b9bec0;
-  border-radius: 3px;
-  background: linear-gradient(#f9faf9, #e0e3e2);
-  color: #4d5559;
-  box-shadow: 0 3px 9px rgba(24,31,34,.12), inset 0 1px #fff;
-}
-.hp-super8-stage .hp-info-program { color: #252a2d; }
-.hp-super8-stage .hp-midi-status { color: #677176; }
-.hp-super8-stage .hp-status { color: #b34b37; }
-
-.hp-super8 {
-  width: 100%;
-  min-width: 0;
-  padding: 10px 11px 9px;
-  gap: 7px;
-  overflow: visible;
-  border: 1px solid #9da4a6;
-  border-radius: 5px;
-  color: #252a2d;
-  background:
-    repeating-linear-gradient(0deg, rgba(35,43,47,.018) 0 1px, transparent 1px 4px),
-    linear-gradient(180deg, #fbfcfa 0%, #f1f3f1 24%, #e7eae8 100%);
-  box-shadow:
-    0 24px 52px rgba(20,27,30,.28),
-    inset 0 1px #fff,
-    inset 0 -2px rgba(90,100,104,.17);
-}
-.s8-vent {
-  position: relative;
-  flex: 0 0 24px;
-  height: 24px;
-  margin: 0 4px 1px;
-  border-bottom: 1px solid #c2c7c8;
-  background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(202,207,207,.24));
-}
-.s8-vent::before {
-  content: '';
-  position: absolute;
-  inset: 4px 0 4px;
-  background: repeating-linear-gradient(90deg, #131719 0 2px, transparent 2px 6px);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 98%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 98%, transparent 100%);
-  opacity: .94;
-}
-.s8-upper {
-  display: grid;
-  grid-template-columns:
-    minmax(92px, 1.05fr)
-    minmax(165px, 2fr)
-    minmax(128px, 1.55fr)
-    minmax(165px, 2fr)
-    minmax(92px, 1fr)
-    minmax(180px, 2.15fr)
-    minmax(220px, 2.55fr);
-  gap: 6px;
-  align-items: stretch;
-  width: 100%;
-  min-width: 0;
-}
-.s8-upper > .hp-group,
-.s8-console-row > .hp-group { min-width: 0; }
-.hp-super8 .hp-group {
-  min-width: 0;
-  padding: 5px 5px 6px;
-  border: 1px solid #adb3b4;
-  border-radius: 2px;
-  color: #24292c;
-  background:
-    repeating-linear-gradient(0deg, rgba(20,28,31,.018) 0 1px, transparent 1px 4px),
-    linear-gradient(160deg, #f7f8f6, #e4e8e6);
-  box-shadow: inset 0 1px #fff, inset 0 -1px rgba(80,90,94,.12), 0 1px 3px rgba(23,30,33,.14);
-}
-.hp-super8 .hp-group-head {
-  min-height: 17px;
-  height: auto;
-  margin: -5px -5px 5px;
-  padding: 3px 5px 2px;
-  justify-content: center;
-  border: 0;
-  border-bottom: 1px solid #b43d2b;
-  border-radius: 1px 1px 0 0;
-  background: linear-gradient(180deg, #ed684b, #d84730);
-  box-shadow: inset 0 1px rgba(255,255,255,.3);
-}
-.hp-super8 .hp-group-title {
-  color: #1f2427;
-  font: 800 7px/1.1 'Saira', InterLocal, sans-serif;
-  letter-spacing: .13em;
-  text-align: center;
-  text-shadow: 0 1px rgba(255,255,255,.25);
-}
-.hp-super8 .hp-group-sub { display: none; }
-.hp-super8 .hp-group-body {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-width: 0;
-  padding: 2px 1px 0;
-}
-.hp-super8 .hp-label,
-.hp-super8 .hp-control-label,
-.hp-super8 .hp-button-label,
-.hp-super8 .hp-select {
-  color: #252a2d;
-  font-family: 'Saira', InterLocal, sans-serif;
-  text-shadow: none;
-}
-.hp-super8 .hp-control-label {
-  font-size: 6px;
-  font-weight: 650;
-  line-height: 1.05;
-  letter-spacing: .025em;
-}
-.hp-super8 .hp-knob {
-  flex: 0 0 var(--size, 38px);
-  width: var(--size, 38px);
-  min-width: 0;
-  filter: drop-shadow(0 1px 1px rgba(0,0,0,.3));
-}
-.hp-super8 .hp-knob-art { width: var(--size, 38px); height: var(--size, 38px); }
-.hp-super8 .hp-knob-track { stroke: rgba(24,30,34,.35); stroke-width: 4; }
-.hp-super8 .hp-knob-arc { stroke: #e24d35; stroke-width: 3; stroke-linecap: round; }
-.hp-super8 .hp-knob-pointer { stroke: #252c30; stroke-width: 5; }
-.hp-super8 .hp-knob-indicator {
-  fill: #fcfdfb;
-  stroke: #454d51;
-  stroke-width: 1.2;
-  filter: drop-shadow(0 0 1px rgba(255,255,255,.75));
-}
-.hp-super8 .hp-fader {
-  flex: 0 0 24px;
-  width: 24px;
-  min-width: 0;
-  gap: 2px;
-}
-.hp-super8 .hp-fader-vertical .hp-fader-track {
-  width: 12px;
-  height: var(--hp-fader-track-height, 64px) !important;
-  border: 1px solid #14191c;
-  border-radius: 1px;
-  background: linear-gradient(90deg, #080b0d, #30383c 45%, #101518);
-  box-shadow: inset 0 0 3px #000;
-}
-.hp-super8 .hp-fader-scale { inset: 4px 2px; }
-.hp-super8 .hp-fader-tick { background: #d6dcda; opacity: .72; }
-.hp-super8 .hp-fader-cap {
-  width: 21px;
-  height: 10px;
-  border: 1px solid #31383c;
-  border-radius: 1px;
-  background: linear-gradient(180deg, #fff, #c6cbcc 42%, #727b80 55%, #e4e7e6);
-  box-shadow: 0 1px 2px #0008, inset 0 1px #fff;
-}
-.hp-super8 .hp-fader-cap-line {
-  left: 2px;
-  right: 2px;
-  height: 2px;
-  background: #d94d35;
-  box-shadow: 0 0 3px rgba(217,77,53,.36);
-}
-.hp-super8 .hp-fader-label { font-size: 5.2px; min-height: 10px; }
-.hp-super8 .hp-fader-value { display: none; }
-.hp-super8 .hp-button {
-  width: 25px;
-  height: 20px;
-  border: 1px solid #2c3337;
-  border-radius: 2px;
-  background: linear-gradient(145deg, #fff, #c8cecf 50%, #f2f4f2);
-  box-shadow: 0 1px 2px rgba(0,0,0,.22), inset 0 1px #fff;
-}
-.hp-super8 .hp-button-led { width: 5px; height: 5px; background: #752c23; }
-.hp-super8 .hp-button-led-red { --led: #f03729; }
-.hp-super8 .hp-button-led-amber { --led: #ee9b26; }
-.hp-super8 .hp-button-led-green { --led: #54af75; }
-.hp-super8 .hp-button.is-on { border-color: #cc4a34; box-shadow: 0 0 0 1px rgba(204,74,52,.13), inset 0 1px #fff; }
-.hp-super8 .hp-button-label { color: #2e3538; font-size: 5.2px; max-width: 58px; }
-.hp-super8 .hp-select {
-  flex: 1 1 66px;
-  min-width: 0;
-  max-width: 100%;
-  gap: 2px;
-  font-size: 5.6px;
-}
-.hp-super8 .hp-select > span { min-height: 10px; font-size: 5.5px; text-align: center; }
-.hp-super8 .hp-select select {
-  height: 19px;
-  padding: 1px 3px;
-  border: 1px solid #aeb5b5;
-  border-radius: 1px;
-  color: #242a2d;
-  background: linear-gradient(#fff, #e2e6e4);
-  font: 6px 'DM Mono', monospace;
-}
-.hp-super8 .hp-display {
-  flex: 0 1 128px;
-  min-width: 100px;
-  padding: 4px 6px;
-  gap: 2px;
-  border: 2px solid #4c5156;
-  border-radius: 2px;
-  background: linear-gradient(#171b1f, #070a0c);
-  box-shadow: inset 0 0 8px #000, 0 1px 1px #fff;
-}
-.hp-super8 .hp-display-brand { color: #aab3b5; font-size: 5px; }
-.hp-super8 .hp-display-main { color: #f48b69; font: 700 10px 'DM Mono', monospace; text-shadow: 0 0 5px rgba(244,139,105,.7); }
-.hp-super8 .hp-display-sub { color: #bf806d; font-size: 5px; }
-
-.s8-vol .hp-group-body {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  justify-items: center;
-  gap: 3px 2px;
-}
-.s8-vol .s8-master { display: contents; }
-.s8-vol .hp-knob { max-width: 100%; }
-.s8-vol .hp-button-label { max-width: 42px; }
-.s8-dds1 .hp-group-body,
-.s8-dds2 .hp-group-body {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  justify-items: center;
-  align-content: start;
-  gap: 4px 3px;
-}
-.s8-dds1 .hp-select,
-.s8-dds2 .hp-select { width: 100%; min-width: 0; }
-.s8-mini-knobs {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: flex-start;
-  justify-content: space-evenly;
-  gap: 3px;
-  width: 100%;
-}
-.s8-dds1 .s8-mini-knobs,
-.s8-dds2 .s8-mini-knobs { grid-column: 1/-1; }
-.s8-ddsmod .hp-group-body {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  justify-items: center;
-  align-content: start;
-  gap: 4px 3px;
-}
-.s8-ddsmod .s8-faders {
-  grid-column: 1/-1;
-  display: flex;
-  justify-content: space-evenly;
-  gap: 9px;
-  width: 100%;
-}
-.s8-ddsmod .hp-select { width: 100%; min-width: 0; }
-.s8-ddsmod .hp-knob { grid-column: 1/-1; }
-.s8-mixer .hp-group-body { flex-direction: row; flex-wrap: nowrap; justify-content: space-evenly; gap: 2px; }
-.s8-mixer .hp-knob { flex: 0 1 48px; }
-.s8-vcf .hp-group-body { display: grid; grid-template-columns: minmax(0,1fr); gap: 4px; }
-.s8-vcf .s8-faders { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 1px; width: 100%; }
-.s8-vcf .s8-selects { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px; width: 100%; }
-.s8-vcf .hp-fader { justify-self: center; }
-.s8-env .hp-group-body {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  align-items: stretch;
-  gap: 4px;
-}
-.s8-env-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  padding: 2px;
-}
-.s8-env-col + .s8-env-col { border-left: 1px solid rgba(70,77,80,.26); }
-.s8-env .hp-fader { flex-basis: 22px; width: 22px; }
-.s8-env .hp-fader-vertical .hp-fader-track { height: 58px !important; }
-.s8-env .hp-row-tight { flex-wrap: nowrap; gap: 1px; width: 100%; justify-content: space-evenly; }
-.s8-env .hp-knob { flex: 0 1 29px; width: 29px; }
-.s8-env .hp-knob-art { width: 29px; height: 29px; }
-.s8-env .hp-button { width: 21px; height: 18px; }
-.s8-env .hp-button-label { font-size: 4.8px; }
-
-.s8-console-row {
-  display: grid;
-  grid-template-columns: minmax(220px, 1.55fr) minmax(170px, 1.15fr) minmax(480px, 4.6fr);
-  gap: 6px;
-  align-items: stretch;
-  width: 100%;
-  min-width: 0;
-}
-.s8-part .hp-group-body { display: grid; grid-template-columns: minmax(0,1fr); gap: 4px; }
-.s8-part-row {
-  display: grid;
-  grid-template-columns: repeat(4,minmax(0,1fr));
-  align-items: center;
-  justify-items: center;
-  gap: 4px 3px;
-}
-.s8-part .s8-part-performance { display: flex; justify-content: space-around; gap: 2px; }
-.s8-part .s8-part-performance .hp-knob { width: 32px; flex: 0 1 32px; }
-.s8-fx .hp-group-body {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  justify-items: center;
-  gap: 4px 5px;
-}
-.s8-fx .hp-select { width: 100%; min-width: 0; }
-.s8-fx .s8-mini-knobs { grid-column: 1/-1; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
-.s8-fx .hp-button-label { max-width: 52px; }
-.s8-seq .hp-group-body { display: grid; grid-template-columns: minmax(0,1fr); gap: 5px; }
-.s8-seq-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 4px 6px;
-  width: 100%;
-}
-.s8-seq-top .hp-display { flex: 0 1 112px; min-width: 92px; }
-.s8-seq-top .hp-select { flex: 0 1 78px; min-width: 58px; }
-.s8-seq-top .hp-knob { flex: 0 1 34px; width: 34px; }
-.s8-seq-top .hp-btn { min-width: 28px; }
-.s8-seq-top .s8-pages { display: flex; gap: 2px; }
-.s8-seq-top .s8-pages .hp-btn { min-width: 32px; }
-.s8-seq-top .s8-pages .hp-button { width: 30px; height: 20px; }
-.s8-divider { width: 1px; min-height: 28px; background: #b7bdbe; margin: 0 3px; }
-.s8-steps {
-  display: grid;
-  grid-template-columns: repeat(16,minmax(0,1fr));
-  gap: 3px;
-  width: 100%;
-  margin: 0;
-  padding: 2px 0;
-}
-.s8-steps .hp-btn { min-width: 0; width: 100%; }
-.s8-steps .hp-button { width: 100%; height: 22px; max-width: none; border-radius: 2px; }
-.s8-steps .hp-button-label { max-width: 100%; font-size: 5px; }
-.s8-steps .hp-button.is-on { background: linear-gradient(#ec6145, #b82e20); }
-.s8-seq-memory { display: flex; justify-content: flex-end; align-items: center; gap: 5px; flex-wrap: wrap; }
-.s8-seq-memory .hp-select { flex: 0 1 85px; min-width: 65px; }
-.s8-seq-memory .hp-button { width: auto; min-width: 24px; padding: 0 6px; }
-
-.s8-play-row {
-  display: flex;
-  align-items: stretch;
-  gap: 8px;
-  width: 100%;
-  min-width: 0;
-  padding-top: 2px;
-}
-.s8-performance-bay {
-  display: grid;
-  grid-template-columns: minmax(0,1fr);
-  align-content: start;
-  gap: 5px;
-  flex: 0 0 clamp(205px,16%,252px);
-  min-width: 0;
-  padding: 5px;
-  border: 1px solid #acb2b3;
-  border-radius: 2px;
-  background: linear-gradient(#f8f9f7, #e7eae8);
-  box-shadow: inset 0 1px #fff;
-}
-.s8-performance-bay > .hp-group {
-  padding: 4px;
-  gap: 2px;
-}
-.s8-performance-bay > .hp-group .hp-group-head {
-  margin: -4px -4px 3px;
-  padding: 2px 4px;
-  min-height: 14px;
-}
-.s8-performance-bay > .hp-group .hp-group-title { font-size: 6px; }
-.s8-performance-bay > .hp-group .hp-group-body {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  justify-items: center;
-  gap: 3px 4px;
-}
-.s8-performance-bay .hp-select { width: 100%; min-width: 0; }
-.s8-performance-bay .s8-mini-knobs { grid-column: 1/-1; display: flex; }
-.s8-performance-bay .hp-knob { width: 31px; flex: 0 1 31px; }
-.s8-performance-bay .hp-knob-art { width: 31px; height: 31px; }
-.s8-performance-bay .hp-control-label { font-size: 5px; }
-.s8-performance-bay .hp-button-label { font-size: 5px; }
-.s8-lfo2 .s8-faders {
-  grid-column: 1/-1;
-  display: grid;
-  grid-template-columns: repeat(6,minmax(0,1fr));
-  justify-items: center;
-  gap: 1px;
-  width: 100%;
-}
-.s8-lfo2 .hp-fader { flex-basis: 18px; width: 18px; }
-.s8-lfo2 .hp-fader-vertical .hp-fader-track { width: 9px; height: 44px !important; }
-.s8-lfo2 .hp-fader-cap { width: 16px; height: 8px; }
-.s8-lfo2 .hp-fader-label { font-size: 4.6px; }
-.s8-bender-block {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 3px;
-  padding-top: 3px;
-  border-top: 1px solid #c4c9ca;
-}
-.s8-bender-block .hp-super8-bender-pad {
-  width: 100%;
-  height: 58px;
-  border-color: #727b80;
-  border-radius: 2px;
-  background: linear-gradient(#e7eae8, #c8cfce);
-}
-.s8-bender-block .hp-super8-bender-caption {
-  color: #50595e;
-  text-align: center;
-  font-size: 6px;
-}
-.s8-key-area {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-end;
-  gap: 5px;
-  min-width: 0;
-}
-.s8-brand-rail {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  min-height: 27px;
-  padding: 0 10px;
-  border-bottom: 1px solid #c8cdcd;
-  color: #292e31;
-}
-.s8-brand-rail .s8-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.s8-brand-rail .s8-brand img { height: 15px; width: auto; max-width: 72px; object-fit: contain; }
-.s8-brand-rail .s8-model { display: flex; align-items: baseline; gap: 8px; }
-.s8-brand-rail .s8-model strong { color: #252b2e; font: 900 19px/1 'Saira', InterLocal, sans-serif; letter-spacing: .1em; }
-.s8-brand-rail .s8-model span { color: #626a6d; font: 500 5px 'DM Mono', monospace; letter-spacing: .06em; }
-.hp-super8 .hp-keybed {
-  flex: 1 1 auto;
-  width: 100%;
-  min-width: 0;
-  height: clamp(112px, 12vw, 145px);
-  border: 5px solid #aeb4b5;
-  border-top: 6px solid #3b4144;
-  border-radius: 2px;
-  background: #171b1e;
-  box-shadow: 0 3px 6px rgba(0,0,0,.24), inset 0 1px #000;
-}
-.hp-super8 .hp-key-white {
-  border-color: #c0c5c5;
-  background: linear-gradient(100deg, #c8cdcc, #fafbf8 18%, #fff 58%, #d7dcda);
-  box-shadow: inset 1px 0 #fff, inset 0 -5px 4px rgba(0,0,0,.12), 0 1px 1px rgba(0,0,0,.35);
-}
-.hp-super8 .hp-key-black {
-  border-color: #090c0e;
-  background: linear-gradient(100deg, #07090a, #383f42 40%, #111719 75%, #050708);
-  box-shadow: 2px 3px 4px rgba(0,0,0,.55), inset 1px 0 #ffffff20;
-}
-.hp-super8 .hp-key.active.hp-key-white { background: linear-gradient(#ffd8c8, #dd6045); }
-.hp-super8 .hp-key.active.hp-key-black { background: linear-gradient(#ef785a, #612219); }
-.hp-super8 .hp-footer {
-  padding-top: 4px;
-  border-top: 1px solid #c6cbcc;
-}
-.hp-super8 .hp-action {
-  min-height: 25px;
-  border-color: #a9b0b2;
-  border-radius: 2px;
-  color: #283034;
-  background: linear-gradient(#fbfcfa, #e0e4e2);
-  font: 700 7px 'DM Mono', monospace;
-}
-.hp-super8 .hp-action:hover { border-color: #db4b32; }
-
-@media (max-width: 1320px) {
-  .hp-stage.hp-super8-stage { width: calc(100vw - 18px); max-width: calc(100vw - 18px); }
-  .s8-upper {
-    grid-template-columns: minmax(82px,1fr) minmax(140px,1.8fr) minmax(115px,1.45fr) minmax(140px,1.8fr) minmax(84px,.95fr) minmax(150px,1.9fr) minmax(190px,2.3fr);
-  }
-  .s8-console-row { grid-template-columns: minmax(190px,1.4fr) minmax(145px,1fr) minmax(420px,4fr); }
-}
-@media (max-width: 1050px) {
-  .s8-upper { grid-template-columns: repeat(6,minmax(0,1fr)); }
-  .s8-vol { grid-column: span 1; }
-  .s8-dds1,.s8-ddsmod,.s8-dds2,.s8-vcf { grid-column: span 2; }
-  .s8-mixer { grid-column: span 1; }
-  .s8-env { grid-column: span 3; }
-  .s8-console-row { grid-template-columns: minmax(180px,1fr) minmax(150px,.9fr); }
-  .s8-seq { grid-column: 1/-1; }
-}
-@media (max-width: 760px) {
-  .hp-stage.hp-super8-stage { width: calc(100vw - 10px); max-width: calc(100vw - 10px); }
-  .hp-super8 { padding: 7px; gap: 6px; }
-  .s8-upper { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .s8-upper > .hp-group { grid-column: auto; }
-  .s8-vol { grid-column: 1/-1 !important; }
-  .s8-console-row { grid-template-columns: minmax(0,1fr); }
-  .s8-console-row > .hp-group { grid-column: 1/-1; }
-  .s8-play-row { flex-direction: column; }
-  .s8-performance-bay { width: 100%; flex-basis: auto; grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .s8-performance-bay > .s8-mod { grid-column: 1/-1; }
-  .s8-bender-block { grid-column: 1/-1; }
-  .hp-super8 .hp-keybed { height: 112px; }
-  .s8-steps { grid-template-columns: repeat(8,minmax(0,1fr)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hp-super8 * { scroll-behavior: auto !important; }
-}
-
-
-/* -------------------------------------------------------------------------
-   Super 8 finishing pass: one Overture toolbar, properly grouped controls,
-   and local fit rules that keep labels and hardware clear of one another.
-   The upper bank, console strip, left performance bay and keybed stay put.
-   ------------------------------------------------------------------------- */
-
-/* The shared Overture toolbar above the instrument is the only status bar. */
-.hp-super8-stage > .hp-info {
-  display: none !important;
-}
-
-/* Keep every hardware control inside its own grid cell and allow long labels
-   to wrap below the control instead of spilling into adjacent controls. */
-.hp-super8,
-.hp-super8 * {
-  box-sizing: border-box;
-}
-.hp-super8 .hp-group,
-.hp-super8 .hp-group-body,
-.hp-super8 .hp-row,
-.hp-super8 .hp-knob,
-.hp-super8 .hp-fader,
-.hp-super8 .hp-btn,
-.hp-super8 .hp-select {
-  min-width: 0;
-  max-width: 100%;
-}
-.hp-super8 .hp-group-body > *,
-.hp-super8 .hp-row > * {
-  min-width: 0;
-  max-width: 100%;
-}
-.hp-super8 .hp-control-label,
-.hp-super8 .hp-knob > .hp-control-label,
-.hp-super8 .hp-fader-label,
-.hp-super8 .hp-button-label,
-.hp-super8 .hp-select > span {
-  max-width: 100%;
-  white-space: normal !important;
-  overflow-wrap: anywhere;
-  text-overflow: clip;
-  line-height: 1.12;
-}
-.hp-super8 .hp-control-label {
-  font-size: 5.8px;
-}
-.hp-super8 .hp-knob > .hp-control-label {
-  min-height: 14px;
-  margin-top: 2px;
-  padding-inline: 1px;
-  text-align: center;
-}
-.hp-super8 .hp-knob-value {
-  min-height: 8px;
-  font-size: 5.2px;
-}
-.hp-super8 .hp-button {
-  flex-shrink: 0;
-  width: 26px;
-  height: 21px;
-}
-.hp-super8 .hp-button-label {
-  position: static !important;
-  width: 100%;
-  max-width: 100%;
-  transform: none !important;
-  font-size: 5.5px;
-  text-align: center;
-}
-.hp-super8 .hp-select {
-  width: 100%;
-  max-width: 100%;
-}
-.hp-super8 .hp-select > span {
-  min-height: 13px;
-  font-size: 5.8px;
-  text-align: center;
-}
-.hp-super8 .hp-select select {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  min-height: 20px;
-  font-size: 6px;
-}
-.hp-super8 .hp-fader {
-  max-width: 100%;
-  flex-shrink: 1;
-}
-.hp-super8 .hp-fader-track,
-.hp-super8 .hp-fader-cap,
-.hp-super8 .hp-knob-art {
-  flex-shrink: 0;
-}
-.hp-super8 .hp-fader-label {
-  min-height: 12px;
-  font-size: 5.5px;
-  text-align: center;
-}
-.hp-super8 .hp-button:focus-visible,
-.hp-super8 .hp-select select:focus-visible,
-.hp-super8 .hp-knob:focus-visible,
-.hp-super8 .hp-fader:focus-visible,
-.hp-super8 .hp-super8-bender-pad:focus-visible {
-  outline: 2px solid #df5139;
-  outline-offset: 2px;
-}
-
-/* Master controls: the three silver dials and power switch stay within VOL. */
-.s8-vol .hp-group-body {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  justify-items: center;
-  gap: 4px 3px;
-}
-.s8-vol .hp-knob {
-  width: 38px;
-  max-width: 100%;
-}
-.s8-vol .hp-button-label {
-  max-width: 100%;
-}
-
-/* DDS controls use two compact selector columns and a dedicated dial row. */
-.s8-dds1 .hp-group-body,
-.s8-dds2 .hp-group-body {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  justify-items: center;
-  gap: 5px 4px;
-}
-.s8-dds1 .hp-select-wide,
-.s8-dds2 .hp-select-wide {
-  grid-column: 1 / -1;
-  width: 100%;
-}
-.s8-dds1 .s8-mini-knobs,
-.s8-dds2 .s8-mini-knobs {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 5px 10px;
-  width: 100%;
-}
-.s8-dds1 .s8-mini-knobs .hp-knob,
-.s8-dds2 .s8-mini-knobs .hp-knob {
-  flex: 0 1 36px;
-  width: 36px;
-}
-
-/* DDS modulation faders now share a full-width row above the source selectors. */
-.s8-ddsmod .hp-group-body {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 5px 6px;
-}
-.s8-ddsmod .s8-faders {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  justify-items: center;
-  align-items: start;
-  gap: 5px;
-  width: 100%;
-}
-.s8-ddsmod .hp-fader {
-  flex: 0 1 28px;
-  width: 28px;
-}
-.s8-ddsmod .hp-fader-vertical .hp-fader-track {
-  height: 56px !important;
-}
-.s8-ddsmod .hp-select {
-  width: 100%;
-  min-width: 0;
-}
-.s8-ddsmod .hp-knob {
-  grid-column: 1 / -1;
-  justify-self: center;
-}
-
-/* Mixer dials remain side by side without their caps touching. */
-.s8-mixer .hp-group-body {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 5px 8px;
-}
-.s8-mixer .hp-knob {
-  flex: 0 1 42px;
-  width: 42px;
-}
-
-/* The five VCF faders are a measured row, with the selectors underneath. */
-.s8-vcf .hp-group-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: 5px;
-}
-.s8-vcf .s8-faders {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  justify-items: center;
-  align-items: start;
-  gap: 3px;
-  width: 100%;
-}
-.s8-vcf .hp-fader {
-  flex: 0 1 26px;
-  width: 26px;
-  max-width: 100%;
-}
-.s8-vcf .hp-fader-vertical .hp-fader-track {
-  height: 62px !important;
-}
-.s8-vcf .s8-selects {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 4px;
-  width: 100%;
-}
-.s8-vcf .hp-select {
-  width: 100%;
-  min-width: 0;
-}
-
-/* Give ENV 1 and ENV 2 equal columns with consistent fader and dial spacing. */
-.s8-env .hp-group-body {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 6px;
-}
-.s8-env-col {
-  min-width: 0;
-  gap: 5px;
-  padding: 3px 4px;
-}
-.s8-env-col .hp-row-tight {
-  flex-wrap: nowrap;
-  justify-content: space-evenly;
-  gap: 2px;
-  width: 100%;
-}
-.s8-env .hp-fader {
-  flex: 0 1 23px;
-  width: 23px;
-}
-.s8-env .hp-fader-vertical .hp-fader-track {
-  height: 54px !important;
-}
-.s8-env .hp-fader-label {
-  min-height: 11px;
-  font-size: 5.5px;
-}
-.s8-env .hp-knob {
-  flex: 0 1 30px;
-  width: 30px;
-}
-.s8-env .hp-knob-art {
-  width: 30px;
-  height: 30px;
-}
-.s8-env .hp-button {
-  width: 22px;
-  height: 19px;
-}
-
-/* Parts controls are split into voice/layer selection and a centered
-   performance row, avoiding a last-column orphan dial. */
-.s8-part .hp-group-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: 7px;
-}
-.s8-part .s8-part-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: start;
-  justify-items: center;
-  gap: 6px 4px;
-  width: 100%;
-}
-.s8-part .s8-part-row .hp-select {
-  width: 100%;
-  min-width: 0;
-}
-.s8-part .s8-part-performance {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: flex-start;
-  justify-content: space-evenly;
-  gap: 5px;
-  width: 100%;
-  padding-top: 5px;
-  border-top: 1px solid rgba(85, 94, 98, .22);
-}
-.s8-part .s8-part-performance .hp-knob {
-  flex: 0 1 38px;
-  width: 38px;
-}
-
-/* The effects divider spans both grid columns instead of occupying a normal
-   control cell. The sequencer header can wrap cleanly at compact widths. */
-.s8-fx .hp-group-body {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  justify-items: center;
-  align-items: start;
-  gap: 5px 7px;
-}
-.s8-fx .hp-select {
-  width: 100%;
-  min-width: 0;
-}
-.s8-fx .s8-mini-knobs {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: start;
-  justify-items: center;
-  gap: 4px;
-  width: 100%;
-}
-.s8-fx .s8-fx-break {
-  grid-column: 1 / -1;
-  height: 0;
-  min-height: 0;
-  width: 100%;
-  margin: 0;
-  border-top: 1px solid rgba(85, 94, 98, .24);
-}
-.s8-seq-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 6px 8px;
-  width: 100%;
-  min-width: 0;
-}
-.s8-seq-top > * {
-  min-width: 0;
-  max-width: 100%;
-}
-.s8-seq-top .hp-display {
-  flex: 1 1 112px;
-  min-width: 96px;
-  max-width: 160px;
-}
-.s8-seq-top .hp-select {
-  flex: 1 1 76px;
-  min-width: 64px;
-  max-width: 126px;
-}
-.s8-seq-top .hp-knob {
-  flex: 0 1 36px;
-  width: 36px;
-}
-.s8-seq-top .hp-btn {
-  flex: 0 1 34px;
-  min-width: 28px;
-}
-.s8-seq-top .s8-pages {
-  flex: 0 1 auto;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 3px;
-  min-width: 0;
-}
-.s8-seq-top .s8-pages .hp-btn {
-  flex: 0 1 32px;
-  min-width: 28px;
-}
-
-/* A real six-column fader row keeps the LFO 2 depth controls evenly spaced. */
-.s8-lfo2 .hp-group-body {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 5px 6px;
-}
-.s8-lfo1 .hp-select-wide,
-.s8-lfo2 .hp-select-wide {
-  grid-column: 1 / -1;
-}
-.s8-lfo2 .s8-faders {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  justify-items: center;
-  align-items: start;
-  gap: 3px;
-  width: 100%;
-}
-.s8-lfo2 .hp-fader {
-  flex: 0 1 26px;
-  width: 26px;
-  max-width: 100%;
-}
-.s8-lfo2 .hp-fader-vertical .hp-fader-track {
-  width: 10px;
-  height: 42px !important;
-}
-.s8-lfo2 .hp-fader-cap {
-  width: 17px;
-  height: 9px;
-}
-.s8-lfo2 .hp-fader-label {
-  min-height: 18px;
-  font-size: 5px;
-  line-height: 1.08;
-  overflow-wrap: anywhere;
-}
-
-/* Preserve the reference's left performance bay while keeping all three
-   control groups from pushing into the keyboard rail. */
-.s8-performance-bay {
-  flex: 0 0 clamp(222px, 17%, 270px);
-}
-.s8-performance-bay > .hp-group,
-.s8-performance-bay > .s8-bender-block {
-  min-width: 0;
-  max-width: 100%;
-}
-.s8-performance-bay > .hp-group .hp-group-body {
-  min-width: 0;
-}
-.s8-bender-block {
-  min-width: 0;
-}
-.s8-bender-block .hp-super8-bender-pad {
-  max-width: 100%;
-  height: 58px;
-}
-.s8-bender-block .hp-super8-bender-caption {
-  white-space: normal;
-  line-height: 1.2;
-}
-.s8-brand-rail,
-.s8-brand-rail .s8-brand,
-.s8-brand-rail .s8-model {
-  min-width: 0;
-  max-width: 100%;
-}
-.s8-brand-rail .s8-model span {
-  overflow-wrap: anywhere;
-}
-.s8-key-area,
-.hp-super8 .hp-keybed {
-  min-width: 0;
-  max-width: 100%;
-}
-
-/* Compact widths: keep the envelope pair and performance controls readable
-   rather than squeezing their labels into adjacent modules. */
-@media (max-width: 1050px) {
-  .s8-upper > .s8-env { grid-column: span 3; }
-  .s8-console-row {
-    grid-template-columns: minmax(190px, 1.35fr) minmax(160px, 1.1fr) minmax(0, 3.7fr);
-  }
-  .s8-part .s8-part-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@media (max-width: 760px) {
-  .s8-upper > .s8-env { grid-column: 1 / -1; }
-  .s8-performance-bay {
-    flex: 0 0 auto;
-    width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .s8-performance-bay > .s8-lfo1,
-  .s8-performance-bay > .s8-lfo2,
-  .s8-performance-bay > .s8-bender-block {
-    min-width: 0;
-  }
-  .s8-performance-bay > .s8-lfo2 {
-    grid-column: 1 / -1;
-  }
-  .s8-lfo2 .s8-faders {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .s8-env .hp-group-body {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 420px) {
-  .s8-part .s8-part-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .s8-env .hp-group-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .s8-env-col + .s8-env-col {
-    padding-top: 5px;
-    border-top: 1px solid rgba(70,77,80,.26);
-    border-left: 0;
-  }
-}
-
-
-/* -------------------------------------------------------------------------
-   Super 8 modulation bank.
-   LFO 1 and LFO 2 belong side by side across the main fascia, not stacked
-   inside the narrow lower-left performance bay. The bender remains below.
-   ------------------------------------------------------------------------- */
-.s8-mod-row {
-  display: grid;
-  grid-template-columns: minmax(0, .92fr) minmax(0, 1.28fr);
-  align-items: stretch;
-  gap: 8px;
-  width: 100%;
-  min-width: 0;
-}
-.s8-mod-row > .hp-group {
-  min-width: 0;
-  max-width: 100%;
-}
-.s8-mod-row .hp-group-body {
-  min-width: 0;
-  align-items: center;
-  justify-content: center;
-}
-.s8-mod-row .hp-select {
-  min-width: 0;
-  width: 100%;
-}
-.s8-mod-row .hp-knob {
-  justify-self: center;
-}
-.s8-mod-row .hp-button-label {
-  max-width: 100%;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-/* LFO 1: two selector spaces followed by three evenly spaced dials, with
-   the two mode switches directly underneath. */
-.s8-mod-row > .s8-lfo1 .hp-group-body {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: start;
-  justify-items: center;
-  gap: 8px 10px;
-  padding: 8px 5px 5px;
-}
-.s8-mod-row > .s8-lfo1 .hp-select-wide {
-  grid-column: span 2;
-  align-self: start;
-}
-.s8-mod-row > .s8-lfo1 .hp-knob {
-  width: 46px;
-  max-width: 100%;
-}
-.s8-mod-row > .s8-lfo1 .hp-knob-art {
-  width: 42px;
-  height: 42px;
-}
-.s8-mod-row > .s8-lfo1 .hp-btn {
-  justify-self: center;
-}
-
-/* LFO 2: selectors and rate/delay controls above a full-width six-fader
-   modulation row. Its wider bay accounts for the extra destinations. */
-.s8-mod-row > .s8-lfo2 .hp-group-body {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  align-items: start;
-  justify-items: center;
-  gap: 8px 8px;
-  padding: 8px 6px 5px;
-}
-.s8-mod-row > .s8-lfo2 .hp-select-wide {
-  grid-column: span 3;
-  width: 100%;
-}
-.s8-mod-row > .s8-lfo2 .hp-knob {
-  grid-column: span 3;
-  width: 46px;
-}
-.s8-mod-row > .s8-lfo2 .hp-knob-art {
-  width: 42px;
-  height: 42px;
-}
-.s8-mod-row > .s8-lfo2 .s8-faders {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  justify-items: center;
-  align-items: start;
-  gap: 5px;
-  width: 100%;
-  padding-top: 4px;
-  border-top: 1px solid rgba(75, 85, 89, .2);
-}
-.s8-mod-row > .s8-lfo2 .hp-fader {
-  width: 30px;
-  max-width: 100%;
-}
-.s8-mod-row > .s8-lfo2 .hp-fader-vertical .hp-fader-track {
-  height: 58px !important;
-  width: 11px;
-}
-.s8-mod-row > .s8-lfo2 .hp-fader-label {
-  min-height: 19px;
-  max-width: 100%;
-  font-size: 5.5px;
-  line-height: 1.08;
-  text-align: center;
-}
-
-/* The lower-left bay is now for the two-axis bender only. Keep it aligned
-   with the keyboard rail instead of using it as a second LFO column. */
-.s8-play-row {
-  align-items: stretch;
-}
-.s8-play-row > .s8-performance-bay {
-  flex: 0 0 clamp(175px, 16%, 230px);
-  align-content: center;
-  justify-content: center;
-}
-.s8-play-row > .s8-performance-bay > .s8-bender-block {
-  width: 100%;
-  min-width: 0;
-  padding: 0;
-  border-top: 0;
-}
-.s8-play-row > .s8-performance-bay .hp-super8-bender-pad {
-  width: 100%;
-  max-width: 190px;
-  height: 72px;
-  align-self: center;
-}
-.s8-play-row > .s8-performance-bay .hp-super8-bender-caption {
-  text-align: center;
-}
-
-/* Keep the modulation banks balanced at narrower widths. */
-@media (max-width: 1050px) {
-  .s8-mod-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-    gap: 6px;
-  }
-  .s8-mod-row > .s8-lfo1 .hp-group-body {
-    gap: 7px 5px;
-  }
-  .s8-mod-row > .s8-lfo2 .hp-group-body {
-    gap: 7px 5px;
-  }
-}
-@media (max-width: 760px) {
-  .s8-mod-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .s8-mod-row > .s8-lfo1 .hp-group-body {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .s8-play-row > .s8-performance-bay {
-    width: 100%;
-    flex: 0 0 auto;
-  }
-  .s8-play-row > .s8-performance-bay .hp-super8-bender-pad {
-    max-width: 260px;
-  }
-}
-
-
-/* Compact the modulation controls so the two LFO bays use the same density
-   as the rest of the Super 8 faceplate. Keep their overall row proportions. */
-.s8-mod-row > .hp-group {
-  padding: 4px 5px 5px;
-}
-.s8-mod-row > .hp-group > .hp-group-head {
-  min-height: 15px;
-  margin: -4px -5px 3px;
-  padding: 2px 4px 2px;
-}
-.s8-mod-row > .hp-group > .hp-group-body {
-  gap: 4px 5px;
-  padding: 4px 4px 2px;
-}
-.s8-mod-row > .s8-lfo1 .hp-group-body,
-.s8-mod-row > .s8-lfo2 .hp-group-body {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 4px 5px;
-  padding: 4px 4px 2px;
-}
-.s8-mod-row > .s8-lfo1 .hp-group-body > .hp-select,
-.s8-mod-row > .s8-lfo2 .hp-group-body > .hp-select {
-  grid-column: span 3;
-  justify-self: center;
-  width: min(100%, 154px);
-  max-width: 154px;
-}
-.s8-mod-row > .s8-lfo1 .hp-group-body > .hp-knob,
-.s8-mod-row > .s8-lfo2 .hp-group-body > .hp-knob {
-  grid-column: span 3;
-  justify-self: center;
-  width: 36px;
-  --size: 36px;
-}
-.s8-mod-row > .s8-lfo1 .hp-knob-art,
-.s8-mod-row > .s8-lfo2 .hp-knob-art {
-  width: 36px;
-  height: 36px;
-}
-.s8-mod-row > .s8-lfo1 .hp-knob-value,
-.s8-mod-row > .s8-lfo2 .hp-knob-value {
-  min-height: 7px;
-  margin-top: 1px;
-  font-size: 5px;
-}
-.s8-mod-row > .s8-lfo1 .hp-knob > .hp-control-label,
-.s8-mod-row > .s8-lfo2 .hp-knob > .hp-control-label {
-  min-height: 10px;
-  margin-top: 1px;
-  padding-inline: 0;
-  font-size: 5.3px;
-  line-height: 1.05;
-}
-.s8-mod-row > .s8-lfo1 .hp-btn {
-  grid-column: span 3;
-  justify-self: center;
-  gap: 2px;
-}
-.s8-mod-row > .s8-lfo1 .hp-button {
-  width: 23px;
-  height: 18px;
-}
-.s8-mod-row > .s8-lfo1 .hp-button-label {
-  font-size: 5px;
-  line-height: 1;
-}
-.s8-mod-row > .s8-lfo2 .s8-faders {
-  grid-column: 1 / -1;
-  gap: 3px;
-  padding-top: 3px;
-  margin-top: 0;
-}
-.s8-mod-row > .s8-lfo2 .hp-fader {
-  width: 24px;
-  flex-basis: 24px;
-  gap: 2px;
-}
-.s8-mod-row > .s8-lfo2 .hp-fader-vertical .hp-fader-track {
-  height: 44px !important;
-  width: 10px;
-}
-.s8-mod-row > .s8-lfo2 .hp-fader-cap {
-  width: 17px;
-  height: 9px;
-}
-.s8-mod-row > .s8-lfo2 .hp-fader-label {
-  min-height: 14px;
-  font-size: 5px;
-  line-height: 1.02;
-}
-.s8-mod-row > .s8-lfo2 .hp-fader-value {
-  min-height: 6px;
-  font-size: 4.8px;
-}
-@media (max-width: 1050px) {
-  .s8-mod-row > .hp-group > .hp-group-body,
-  .s8-mod-row > .s8-lfo1 .hp-group-body,
-  .s8-mod-row > .s8-lfo2 .hp-group-body {
-    gap: 4px;
-    padding: 4px 3px 2px;
-  }
-  .s8-mod-row > .s8-lfo2 .s8-faders {
-    gap: 2px;
-  }
-}
-
-
-/* Compact left modulation bank with a dedicated UDO identity plate on right.
-   This fills the unused faceplate area without stretching the LFO controls. */
-.s8-mod-row {
-  display: grid;
-  grid-template-columns:
-    minmax(230px, .72fr)
-    minmax(310px, .96fr)
-    minmax(250px, 1.28fr);
-  align-items: stretch;
-  gap: 7px;
-  width: 100%;
-  min-width: 0;
-}
-.s8-mod-row > .s8-lfo1,
-.s8-mod-row > .s8-lfo2 {
-  align-self: stretch;
-  min-width: 0;
-}
-.s8-mod-row > .s8-lfo1 .hp-group-body,
-.s8-mod-row > .s8-lfo2 .hp-group-body {
-  gap: 3px 4px;
-  padding: 3px 3px 2px;
-}
-.s8-mod-row > .s8-lfo1 .hp-group-head,
-.s8-mod-row > .s8-lfo2 .hp-group-head {
-  margin-bottom: 2px;
-}
-.s8-mod-row > .s8-lfo1 .hp-group-body > .hp-select,
-.s8-mod-row > .s8-lfo2 .hp-group-body > .hp-select {
-  width: min(100%, 132px);
-  max-width: 132px;
-}
-.s8-mod-row > .s8-lfo1 .hp-knob,
-.s8-mod-row > .s8-lfo2 .hp-knob {
-  width: 34px;
-  --size: 34px;
-}
-.s8-mod-row > .s8-lfo1 .hp-knob-art,
-.s8-mod-row > .s8-lfo2 .hp-knob-art {
-  width: 34px;
-  height: 34px;
-}
-.s8-mod-row > .s8-lfo2 .s8-faders {
-  gap: 2px;
-  padding-top: 2px;
-}
-.s8-mod-row > .s8-lfo2 .hp-fader-vertical .hp-fader-track {
-  height: 40px !important;
-}
-.s8-mod-row > .s8-lfo2 .hp-fader-label {
-  min-height: 12px;
-  font-size: 4.8px;
-}
-
-/* The unused right-hand fascia becomes a branded panel, not another control
-   module. Keep it quiet and precise so the red LFO headers remain the accent. */
-.s8-mod-brand {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-  gap: 16px;
-  min-width: 0;
-  min-height: 100%;
-  padding: clamp(14px, 2.3vw, 30px);
-  overflow: hidden;
-  border: 1px solid #b5bcbe;
-  border-radius: 2px;
-  background:
-    repeating-linear-gradient(0deg, rgba(31,39,42,.018) 0 1px, transparent 1px 4px),
-    linear-gradient(145deg, #f9faf8 0%, #eef1ef 48%, #e0e5e3 100%);
-  box-shadow:
-    inset 0 1px rgba(255,255,255,.94),
-    inset 0 -1px rgba(91,101,105,.11),
-    0 1px 3px rgba(24,32,35,.12);
-}
-.s8-mod-brand::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 5px;
-  height: 100%;
-  background: linear-gradient(180deg, #ed684b, #d84730 72%, #a93225);
-  opacity: .9;
-}
-.s8-mod-brand-top {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 16px;
-  min-width: 0;
-}
-.s8-mod-brand-top img {
-  display: block;
-  flex: 0 1 auto;
-  width: auto;
-  height: clamp(32px, 3.1vw, 48px);
-  max-width: 34%;
-  object-fit: contain;
-  object-position: left center;
-  filter: contrast(1.04);
-}
-.s8-mod-brand-rule {
-  display: block;
-  flex: 0 0 1px;
-  height: 42px;
-  background: linear-gradient(transparent, #aeb6b8 20% 80%, transparent);
-}
-.s8-mod-brand-copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  min-width: 0;
-}
-.s8-mod-brand-copy strong {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-  color: #252c30;
-  font: 900 clamp(25px, 2.6vw, 39px)/.96 'Saira', InterLocal, sans-serif;
-  letter-spacing: .075em;
-  white-space: nowrap;
-}
-.s8-mod-brand-copy strong span {
-  font-weight: 600;
-  letter-spacing: .16em;
-}
-.s8-mod-brand-copy > span {
-  color: #5c666b;
-  font: 600 clamp(6px, .58vw, 8px)/1.35 'DM Mono', monospace;
-  letter-spacing: .12em;
-  overflow-wrap: anywhere;
-}
-.s8-mod-brand-copy small {
-  color: #8a9295;
-  font: 500 6px/1.3 'DM Mono', monospace;
-  letter-spacing: .1em;
-}
-.s8-mod-brand-foot {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  margin-top: auto;
-  padding-top: 9px;
-  border-top: 1px solid rgba(104,115,119,.24);
-}
-.s8-mod-brand-foot i {
-  display: block;
-  flex: 0 0 6px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #d94a34;
-  box-shadow: 0 0 6px rgba(217,74,52,.4);
-}
-.s8-mod-brand-foot span {
-  color: #858e91;
-  font: 600 5.5px/1.3 'DM Mono', monospace;
-  letter-spacing: .14em;
-}
-@media (max-width: 1050px) {
-  .s8-mod-row {
-    grid-template-columns:
-      minmax(210px, .72fr)
-      minmax(270px, .96fr)
-      minmax(220px, 1.1fr);
-    gap: 6px;
-  }
-  .s8-mod-brand {
-    padding: 12px;
-    gap: 12px;
-  }
-  .s8-mod-brand-top { gap: 10px; }
-  .s8-mod-brand-copy strong { font-size: clamp(22px, 2.5vw, 30px); }
-}
-@media (max-width: 760px) {
-  .s8-mod-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .s8-mod-brand {
-    min-height: 145px;
-    padding: 15px 18px;
-  }
-  .s8-mod-brand-copy strong { font-size: 29px; }
-}

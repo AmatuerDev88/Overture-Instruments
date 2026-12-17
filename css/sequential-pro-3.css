@@ -12,8 +12,8 @@
  --hp-cap-hi:#4d5156;--hp-cap-mid:#2f3236;--hp-cap-lo:#1b1d20;--hp-skirt:#141517;--hp-cap-edge:#000;
  --cheek:clamp(22px,3.4vw,52px);
 }
-.hp-pro3-stage>.hp-info{background:#15181b;border:1px solid #2b3036;border-radius:5px;color:#d6d9dc;box-shadow:0 6px 18px #0006}
-.hp-pro3-stage>.hp-info .hp-info-program{color:#f2f3f4}
+.hp-pro3-stage > .hp-info{background:#15181b;border:1px solid #2b3036;border-radius:5px;color:#d6d9dc;box-shadow:0 6px 18px #0006}
+.hp-pro3-stage > .hp-info .hp-info-program{color:#f2f3f4}
 
 /* ---------- chassis, cheeks and faceplate ---------- */
 .hp-pro3{
