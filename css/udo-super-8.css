@@ -138,7 +138,7 @@
 .s8-octave-rail{width:88px;height:17px;display:flex;align-items:center;cursor:pointer;padding:0 2px;box-sizing:border-box}
 .s8-octave-track{height:5px;width:100%;border-radius:4px;position:relative;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;background:linear-gradient(180deg,#080a0c,#24282b 45%,#080a0c);border:1px solid #050607;box-shadow:inset 0 1px 2px #000,0 1px 0 #ffffff12}
 .s8-octave-detent{width:2px;height:2px;border-radius:50%;background:#858b8f;justify-self:center;box-shadow:0 0 1px #fff8}
-.s8-octave-thumb{position:absolute;left:0;top:50%;width:12px;height:13px;margin:-6.5px 0 0 -6px;display:grid;place-items:center;transition:transform .1s ease-out;pointer-events:none}
+.s8-octave-thumb{position:absolute;left:50%;top:50%;width:12px;height:13px;margin:-6.5px 0 0;transform:translateX(-50%);display:grid;place-items:center;transition:left .1s ease-out;pointer-events:none}
 .s8-octave-thumb-cap{display:block;width:9px;height:12px;border-radius:3px;background:linear-gradient(90deg,#44494d,#d0d4d6 28%,#7c8286 58%,#e4e6e7 78%,#4c5256);border:1px solid #34393d;box-shadow:0 1px 2px #000b}
 .s8-octave-thumb.is-invalid{opacity:.3}
 
