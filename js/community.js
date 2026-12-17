@@ -151,6 +151,7 @@ function extractInstrumentPreset(raw, instrumentId) {
       break;
     case 'sequential-pro-3':
       if (!has('seqTracks','modRoutes','osc1Wave','filterType') || !Array.isArray(data.seqTracks) || data.seqTracks.length !== 16 || !Array.isArray(data.modRoutes) || data.modRoutes.length !== 32) throw new Error('This is not a complete Sequential Pro 3 program.');
+      if (data.userWavetable != null && (!Array.isArray(data.userWavetable) || data.userWavetable.length < 64 || data.userWavetable.length > 65536 || data.userWavetable.some((sample) => !Number.isFinite(Number(sample))))) throw new Error('The Pro 3 user wavetable must contain 64–65,536 valid samples.');
       break;
     case 'udo-super-8':
       if (!Array.isArray(data.layers) || data.layers.length !== 2 || !data.layers.every((layer) => isObject(layer) && Array.isArray(layer.modMatrix) && layer.modMatrix.length === 64)) throw new Error('This is not a complete UDO Super 8 performance.');
