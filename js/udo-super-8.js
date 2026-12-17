@@ -3,7 +3,7 @@ import { PresetStore } from './shared/presetStore.js';
 import { performance, power } from './shared/panel.js';
 import { registerMidiTargetProvider } from './shared/midiMap.js';
 import { createHardwareSurface,addPanel,addRow,addLabel,addButton,addDisplay,addKeyboard } from './shared/hardwarePanel.js';
-import { addS8Fader,addS8Knob,addS8Rotary,addS8Toggle,addS8Choice,addS8Octave } from './shared/super8Panel.js';
+import { addS8Fader,addS8Knob,addS8Rotary,addS8Toggle,addS8Choice,addS8Octave } from './shared/super8Panel.js?v=20261216-super8-drag-r2';
 import { SUPER8_PRESETS } from './data/super8Presets.js';
 import { consumeCommunityInstrumentPreset, createCommunityShareButton, clearCommunitySource } from './shared/communityPreset.js';
 
