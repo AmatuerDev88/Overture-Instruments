@@ -383,35 +383,90 @@ class Super8App{
   this.matrixDialog.innerHTML='<form method="dialog" class="s8-matrix-form">'
    +'<header class="s8-matrix-header"><div class="s8-matrix-heading"><span class="s8-matrix-eyebrow">MODULATION ROUTING · 8 × 8</span><strong>MODULATION MATRIX</strong></div>'
    +'<div class="s8-matrix-header-meta"><span class="s8-matrix-layer">UPPER LAYER</span><button type="submit" aria-label="Close modulation matrix">×</button></div></header>'
-   +'<div class="s8-matrix-intro"><p>Assign modulation depth between sources and destinations. Each cell stores a signed routing amount.</p>'
-   +'<div class="s8-matrix-legend" aria-label="Modulation depth legend"><span class="is-positive"><i></i>POSITIVE</span><span class="is-negative"><i></i>NEGATIVE</span><span class="is-off"><i></i>OFF</span></div></div>'
+   +'<div class="s8-matrix-intro"><p>Select one source (1–8), then one destination (A–H). Adjust that route with the shared MOD AMOUNT encoder.</p>'
+   +'<div class="s8-matrix-legend" aria-label="Modulation depth legend"><span class="is-positive"><i></i>POSITIVE</span><span class="is-negative"><i></i>NEGATIVE</span><span class="is-off"><i></i>NO AMOUNT</span></div></div>'
+   +'<section class="s8-matrix-editor" aria-label="Selected modulation route">'
+   +'<div class="s8-matrix-route-readout"><span class="s8-matrix-route-caption">SELECTED ROUTE</span><strong class="s8-matrix-route-label">1 · DDS 2 → A · LFO 1 RATE</strong><small class="s8-matrix-route-state">NO MODULATION AMOUNT</small></div>'
+   +'<div class="s8-matrix-amount-control"></div>'
+   +'<div class="s8-matrix-clear-actions"><button type="button" data-clear="route">CLEAR ROUTE</button><button type="button" data-clear="source">CLEAR SOURCE</button><button type="button" data-clear="destination">CLEAR DESTINATION</button><button type="button" data-clear="all">CLEAR ALL</button></div>'
+   +'</section>'
    +'<div class="s8-matrix-scroll"><div class="hp-super8-matrix-grid"></div></div>'
-   +'<footer class="s8-matrix-help"><span><kbd>CLICK</kbd> Increase depth; cycles from positive through negative.</span><span><kbd>SHIFT</kbd> Move depth toward zero.</span><span><kbd>ALT</kbd> Clear a route.</span></footer>'
+   +'<footer class="s8-matrix-help"><span><b>1–8</b> Select a modulation source.</span><span><b>A–H</b> Select a destination.</span><span><b>MOD AMOUNT</b> Set a continuous depth from −100% to +100%.</span></footer>'
    +'</form>';
   const hardwareGrid=this.matrixDialog.querySelector('.hp-super8-matrix-grid');
   this.matrixLayerLabel=this.matrixDialog.querySelector('.s8-matrix-layer');
+  this.matrixRouteLabel=this.matrixDialog.querySelector('.s8-matrix-route-label');
+  this.matrixRouteState=this.matrixDialog.querySelector('.s8-matrix-route-state');
+  this.selectedMatrixSource=0;this.selectedMatrixDestination=0;
+  this.hwMatrixSourceButtons=[];this.hwMatrixDestinationButtons=[];this.hwMatrixCells=[];
   const matrixCorner=document.createElement('span');matrixCorner.className='hp-super8-matrix-corner';matrixCorner.textContent='SOURCE ↓ / DESTINATION →';hardwareGrid.appendChild(matrixCorner);
-  DEST_NAMES.forEach(label=>{const h=document.createElement('span');h.textContent=label;h.className='hp-super8-matrix-head';hardwareGrid.appendChild(h);});
-  this.hwMatrixCells=[];
-  SOURCE_NAMES.forEach((source,sIdx)=>{
-   const label=document.createElement('strong');label.textContent=source;label.className='hp-super8-matrix-source';hardwareGrid.appendChild(label);
+  DEST_NAMES.forEach((name,d)=>{
+   const button=document.createElement('button');button.type='button';button.className='hp-super8-matrix-head s8-matrix-destination';
+   const letter=document.createElement('b');letter.textContent=String.fromCharCode(65+d);button.appendChild(letter);
+   const label=document.createElement('span');label.textContent=name;button.appendChild(label);
+   button.title='Select destination '+String.fromCharCode(65+d)+': '+name;
+   button.addEventListener('click',()=>{this.selectedMatrixDestination=d;this.renderHardwareMatrix();});
+   this.hwMatrixDestinationButtons.push(button);hardwareGrid.appendChild(button);
+  });
+  SOURCE_NAMES.forEach((name,sIdx)=>{
+   const sourceButton=document.createElement('button');sourceButton.type='button';sourceButton.className='hp-super8-matrix-source s8-matrix-source';
+   const number=document.createElement('b');number.textContent=String(sIdx+1);sourceButton.appendChild(number);
+   const label=document.createElement('span');label.textContent=name;sourceButton.appendChild(label);
+   sourceButton.title='Select source '+String(sIdx+1)+': '+name;
+   sourceButton.addEventListener('click',()=>{this.selectedMatrixSource=sIdx;this.renderHardwareMatrix();});
+   this.hwMatrixSourceButtons.push(sourceButton);hardwareGrid.appendChild(sourceButton);
    for(let d=0;d<8;d++){
-    const i=sIdx*8+d,cell=document.createElement('button');cell.type='button';cell.title=source+' → '+DEST_NAMES[d];
-    cell.addEventListener('click',event=>{const old=Number(this.p().modMatrix[i])||0;const next=event.altKey?0:event.shiftKey?(old>0?Math.max(0,old-.1):old<0?Math.min(0,old+.1):0):(old>=.999?-.1:old<0?old<=-.999?0:old-.1:old+.1);this.p().modMatrix[i]=Math.round(next*100)/100;this.renderHardwareMatrix();this.engine.post({t:'param',layer:this.active,key:'modMatrix',value:this.p().modMatrix});});
-    this.hwMatrixCells.push({button:cell,index:i});cell.title+=' · Click +10%, Shift-click toward 0, Alt-click clear';hardwareGrid.appendChild(cell);
+    const index=sIdx*8+d,cell=document.createElement('span');cell.className='s8-matrix-cell';cell.title=name+' → '+DEST_NAMES[d];
+    this.hwMatrixCells.push({cell,index,source:sIdx,destination:d});hardwareGrid.appendChild(cell);
    }
   });
   document.body.appendChild(this.matrixDialog);
+  const amountHost=this.matrixDialog.querySelector('.s8-matrix-amount-control');
+  this.hwMatrixAmountControl=addS8Knob(amountHost,{
+   label:'Mod amount',print:'MOD AMOUNT',min:-1,max:1,value:0,step:.01,size:68,bipolar:true,
+   formatValue:v=>(v>0?'+':'')+Math.round(v*100)+'%',
+   onChange:value=>{
+    const amount=Math.max(-1,Math.min(1,Number(value)||0)),index=this.selectedMatrixSource*8+this.selectedMatrixDestination;
+    this.p().modMatrix[index]=Math.abs(amount)<.0005?0:amount;
+    this.engine.post({t:'param',layer:this.active,key:'modMatrix',value:this.p().modMatrix});
+    this.renderHardwareMatrix();
+   }
+  });
+  const clearMatrix=(scope)=>{
+   const values=this.p().modMatrix;
+   if(scope==='route')values[this.selectedMatrixSource*8+this.selectedMatrixDestination]=0;
+   else if(scope==='source')for(let d=0;d<8;d++)values[this.selectedMatrixSource*8+d]=0;
+   else if(scope==='destination')for(let s=0;s<8;s++)values[s*8+this.selectedMatrixDestination]=0;
+   else values.fill(0);
+   this.engine.post({t:'param',layer:this.active,key:'modMatrix',value:values});
+   this.renderHardwareMatrix();
+  };
+  this.matrixDialog.querySelectorAll('[data-clear]').forEach(button=>button.addEventListener('click',()=>clearMatrix(button.dataset.clear)));
   this.renderHardwareMatrix=()=>{
-   if(this.matrixLayerLabel)this.matrixLayerLabel.textContent=this.active===0?'UPPER LAYER':'LOWER LAYER';
-   this.hwMatrixCells.forEach(({button,index})=>{
-    const v=Number(this.p().modMatrix[index])||0;
-    button.dataset.value=String(v);button.dataset.polarity=v>0?'positive':v<0?'negative':'off';
-    button.textContent=v===0?'·':(v>0?'+':'−')+Math.round(Math.abs(v)*100);
-    button.setAttribute('aria-label',button.title+' · '+(v>0?'positive '+Math.round(v*100)+' percent':v<0?'negative '+Math.round(Math.abs(v)*100)+' percent':'off'));
+   const source=this.selectedMatrixSource,destination=this.selectedMatrixDestination,selectedIndex=source*8+destination;
+   const amount=Math.max(-1,Math.min(1,Number(this.p().modMatrix[selectedIndex])||0));
+   this.matrixLayerLabel.textContent=this.active===0?'UPPER LAYER':'LOWER LAYER';
+   this.matrixRouteLabel.textContent=(source+1)+' · '+SOURCE_NAMES[source]+' → '+String.fromCharCode(65+destination)+' · '+DEST_NAMES[destination];
+   this.matrixRouteState.textContent=amount===0?'NO MODULATION AMOUNT · TURN THE ENCODER TO ASSIGN':(amount>0?'POSITIVE MODULATION · ':'NEGATIVE MODULATION · ')+Math.round(Math.abs(amount)*100)+'%';
+   this.hwMatrixAmountControl.setValue(amount,true);
+   this.hwMatrixSourceButtons.forEach((button,i)=>{
+    const selected=i===source;button.classList.toggle('is-selected',selected);button.setAttribute('aria-pressed',String(selected));
+    const hasRoutes=this.p().modMatrix.slice(i*8,i*8+8).some(value=>Math.abs(Number(value)||0)>.0005);
+    button.classList.toggle('has-routes',hasRoutes);
+   });
+   this.hwMatrixDestinationButtons.forEach((button,i)=>{
+    const selected=i===destination;button.classList.toggle('is-selected',selected);button.setAttribute('aria-pressed',String(selected));
+    const hasRoutes=Array.from({length:8},(_,s)=>this.p().modMatrix[s*8+i]).some(value=>Math.abs(Number(value)||0)>.0005);
+    button.classList.toggle('has-routes',hasRoutes);
+   });
+   this.hwMatrixCells.forEach(({cell,index,source:s,destination:d})=>{
+    const value=Math.max(-1,Math.min(1,Number(this.p().modMatrix[index])||0)),active=Math.abs(value)>.0005;
+    cell.dataset.polarity=value>0?'positive':value<0?'negative':'off';
+    cell.classList.toggle('is-active',active);cell.classList.toggle('is-selected',index===selectedIndex);
+    cell.textContent=active?(value>0?'+':'−')+Math.round(Math.abs(value)*100)+'%':'—';
+    cell.title=SOURCE_NAMES[s]+' → '+DEST_NAMES[d]+': '+(value===0?'no modulation amount':(value>0?'+':'')+Math.round(value*100)+'%');
    });
   };
-
   this.syncHardware=()=>{
    this.hwControls.knobs.forEach(({key,control,global})=>control.setValue(global?this.patch[key]:this.p()[key],true));
    this.hwControls.faders.forEach(({key,control})=>control.setValue(this.p()[key],true));
