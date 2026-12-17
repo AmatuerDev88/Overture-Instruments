@@ -109,6 +109,18 @@
 .s8-toggle-nut{fill:#a9acae;stroke:#5d6063;stroke-width:1}
 .s8-toggle-shaft{fill:#d7d9db;stroke:#707376;stroke-width:.8}
 .s8-toggle-tip{fill:#17181a;stroke:#000;stroke-width:.8}
+/* Toggle hardware: machined mounting nut, reflective stem and moulded grip. */
+.s8-switch-base-shadow{fill:#000;opacity:.25}
+.s8-switch-nut{stroke:#555b5f;stroke-width:.75}
+.s8-switch-nut-glint{fill:none;stroke:#fff;stroke-width:.65;stroke-linecap:round;opacity:.55}
+.s8-switch-washer{stroke:#555b5f;stroke-width:.7}
+.s8-switch-recess{stroke:#090a0b;stroke-width:.7}
+.s8-switch-shaft{stroke:#656b6f;stroke-width:.55}
+.s8-switch-shaft-glint{fill:none;stroke:#fff;stroke-width:.85;stroke-linecap:round;opacity:.68}
+.s8-switch-grip{stroke:#030405;stroke-width:.85;filter:drop-shadow(1px 1.2px 1px #0008)}
+.s8-switch-grip-glint{fill:none;stroke:#fff;stroke-width:.75;stroke-linecap:round;opacity:.17}
+.s8-switch-grip-seam{fill:none;stroke:#767c80;stroke-width:.7;opacity:.75}
+.s8-switch-pivot{stroke:#4b5054;stroke-width:.55}
 .s8-toggle-stem{transition:transform .08s ease-out}
 .s8-toggle-labels{display:flex;flex-direction:column;justify-content:space-between;height:50px;padding:2px 0}
 .s8-toggle-pos{display:block;padding:0 0 0 7px;border:0;background:none;color:var(--s8-muted);font:700 6.6px/1 Saira,InterLocal,sans-serif;letter-spacing:.06em;text-align:left;cursor:pointer;position:relative;white-space:nowrap}
