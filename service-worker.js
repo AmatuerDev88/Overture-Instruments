@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v186';
+const CACHE = 'overture-shell-v187';
 const APP_SHELL = [
   '/account',
   '/login',
@@ -30,7 +30,7 @@ const APP_SHELL = [
   '/js/shared/supabaseClient.js',
   '/js/data/communityInstruments.js',
   '/js/shared/communityPreset.js',
-  '/js/shared/instrumentPreview.js',
+  '/js/shared/instrumentPreview.js?v=20261217-user-wavetable-r2',
   '/js/experiments/labs.js?v=20261118-green-sliders-r1',
   '/',
   '/about',
