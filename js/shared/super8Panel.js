@@ -116,6 +116,7 @@ export function addS8Rotary(parent,{label,print,options,optionLabels,icons,value
   rot.setAttribute('transform','rotate('+angleOf(idx)+' 60 60)');
   labelEls.forEach((g,i)=>g.classList.toggle('is-on',i===idx));
   if(win)win.textContent=textOf(idx).toUpperCase();
+  wrap.classList.toggle('is-dragging',pointerId!==null);
   wrap.setAttribute('aria-valuenow',String(idx));wrap.setAttribute('aria-valuetext',textOf(idx));
  };
  function go(i,fire=true){const m=Math.max(0,Math.min(n-1,i));if(m===idx)return;idx=m;render();if(fire){onChange(options[idx]);onTouch(textOf(idx).toUpperCase());}}
@@ -185,12 +186,20 @@ export function addS8Toggle(parent,{label,print,options,optionLabels,value,onCha
   go(Math.round(fraction*(n-1)));
  };
  lever.addEventListener('pointerdown',e=>{
-  if(e.button!==0)return;
-  pointerId=e.pointerId;lever.setPointerCapture?.(pointerId);chooseAt(e);e.preventDefault();
+  if(e.button!==0||e.isPrimary===false||pointerId!==null)return;
+  pointerId=e.pointerId;
+  try{lever.setPointerCapture(pointerId);}catch(_){}
+  render();chooseAt(e);e.preventDefault();
  });
  lever.addEventListener('pointermove',e=>{if(e.pointerId===pointerId)chooseAt(e);});
- const release=e=>{if(e.pointerId!==pointerId)return;pointerId=null;};
- lever.addEventListener('pointerup',release);lever.addEventListener('pointercancel',release);
+ const finishDrag=e=>{
+  if(e.pointerId!==pointerId)return;
+  if(e.type==='pointerup')chooseAt(e);
+  pointerId=null;render();
+ };
+ lever.addEventListener('pointerup',finishDrag);
+ lever.addEventListener('pointercancel',finishDrag);
+ lever.addEventListener('lostpointercapture',finishDrag);
  wrap.addEventListener('wheel',e=>{e.preventDefault();go(idx+(e.deltaY<0?1:-1));},{passive:false});
  wrap.addEventListener('keydown',e=>{
   if(e.key==='ArrowUp'||e.key==='ArrowRight'){go(idx+1);e.preventDefault();}
