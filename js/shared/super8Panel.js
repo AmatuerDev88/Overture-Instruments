@@ -131,53 +131,73 @@ export function addS8Rotary(parent,{label,print,options,optionLabels,icons,value
  return {el:wrap,holder:wrap,getValue:()=>options[idx],setValue:v=>{const i=options.findIndex(o=>String(o)===String(v));if(i>=0){idx=i;render();}}};
 }
 
-/* The handle slides vertically to the same rows as the position indicators.
-   The SVG grip is drawn low in its resting artwork, so the travel is deliberately
-   asymmetric: the bottom state sits near the bottom marker and the top state reaches
-   the top marker. Three-position switches land exactly on the middle marker too. */
-function leverPose(i,n){const t=n>1?i/(n-1):.5;return 'translateY('+(8-t*43.4).toFixed(1)+'px)';}
+/* Shared vertical switch geometry: indicator dots and slider thumb use the same Y positions. */
+function togglePositionY(i,n){
+ const t=n>1?i/(n-1):.5;
+ return 47-t*40;
+}
 
-/* ---------- toggle switch (2 or 3 positions; last option is the top position) ---------- */
+/* ---------- sliding toggle switch (2 or 3 detented positions) ---------- */
 export function addS8Toggle(parent,{label,print,options,optionLabels,value,onChange=()=>{},onTouch=()=>{},midiId,group=''}){
  const n=options.length,wrap=node('div','s8-toggle'+(n===2?' is-two':''),parent);
- wrap.tabIndex=0;wrap.setAttribute('role','slider');wrap.setAttribute('aria-label',label);wrap.setAttribute('aria-valuemin','0');wrap.setAttribute('aria-valuemax',String(n-1));
+ wrap.tabIndex=0;wrap.setAttribute('role','slider');wrap.setAttribute('aria-orientation','vertical');wrap.setAttribute('aria-label',label);wrap.setAttribute('aria-valuemin','0');wrap.setAttribute('aria-valuemax',String(n-1));
  const body=node('div','s8-toggle-body',wrap),lever=node('div','s8-toggle-lever',body);
  const switchId='s8-toggle-'+(++uid);
- lever.innerHTML='<svg viewBox="0 0 40 70" class="s8-toggle-art" aria-hidden="true">'
+ lever.innerHTML='<svg viewBox="0 0 28 54" class="s8-toggle-art" aria-hidden="true">'
   +'<defs>'
-  +'<linearGradient id="'+switchId+'-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#555a5d"/><stop offset=".16" stop-color="#f2f3f3"/><stop offset=".38" stop-color="#969da1"/><stop offset=".56" stop-color="#f6f7f7"/><stop offset=".8" stop-color="#747a7e"/><stop offset="1" stop-color="#454a4e"/></linearGradient>'
-  +'<radialGradient id="'+switchId+'-socket" cx="35%" cy="22%" r="88%"><stop offset="0" stop-color="#42474b"/><stop offset=".55" stop-color="#171a1d"/><stop offset="1" stop-color="#050607"/></radialGradient>'
-  +'<linearGradient id="'+switchId+'-grip" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#030405"/><stop offset=".2" stop-color="#25292d"/><stop offset=".47" stop-color="#08090a"/><stop offset=".74" stop-color="#303438"/><stop offset="1" stop-color="#030405"/></linearGradient>'
-  +'<radialGradient id="'+switchId+'-pivot" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#f2f3f3"/><stop offset=".4" stop-color="#aeb4b8"/><stop offset="1" stop-color="#555b60"/></radialGradient>'
+  +'<linearGradient id="'+switchId+'-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4b5155"/><stop offset=".18" stop-color="#e5e8e9"/><stop offset=".42" stop-color="#8b9296"/><stop offset=".62" stop-color="#f1f2f2"/><stop offset=".84" stop-color="#777e82"/><stop offset="1" stop-color="#41474b"/></linearGradient>'
+  +'<linearGradient id="'+switchId+'-slot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050607"/><stop offset=".5" stop-color="#25292c"/><stop offset="1" stop-color="#050607"/></linearGradient>'
   +'</defs>'
-  +'<ellipse cx="20" cy="38" rx="15.5" ry="7.5" class="s8-switch-base-shadow"/>'
-  +'<path d="M7.3 34.8 10.7 28.4Q11.1 27.6 12.1 27.6H27.9Q28.9 27.6 29.3 28.4L32.7 34.8 29.3 41.2Q28.9 42 27.9 42H12.1Q11.1 42 10.7 41.2Z" class="s8-switch-nut" fill="url(#'+switchId+'-metal)"/>'
-  +'<path d="M10.1 32.2 12 29.1H28L29.9 32.2" class="s8-switch-nut-glint"/>'
-  +'<ellipse cx="20" cy="35" rx="8.7" ry="5.2" class="s8-switch-washer" fill="url(#'+switchId+'-metal)"/>'
-  +'<ellipse cx="20" cy="35" rx="5.5" ry="3.35" class="s8-switch-recess" fill="url(#'+switchId+'-socket)"/>'
-  +'<g class="s8-toggle-stem">'
-  +'<path d="M18.35 34.1 17.2 55.4Q17.05 58.25 18.75 59H21.25Q22.95 58.25 22.8 55.4L21.65 34.1Z" class="s8-switch-shaft" fill="url(#'+switchId+'-metal)"/>'
-  +'<path d="M18.75 36.4 18.05 55.5Q18 57.05 18.65 57.85" class="s8-switch-shaft-glint"/>'
-  +'<path d="M16.2 51.9Q15.75 50.2 16.95 48.55L17.55 46.15Q20 44.05 22.45 46.15L23.05 48.55Q24.25 50.2 23.8 51.9L23.55 63.15Q23.45 68.2 20 68.2Q16.55 68.2 16.45 63.15Z" class="s8-switch-grip" fill="url(#'+switchId+'-grip)"/>'
-  +'<path d="M17.65 48.2Q17.05 50.05 17.45 52.1L17.2 63.1Q17.15 65.1 17.9 66.25" class="s8-switch-grip-glint"/>'
-  +'<path d="M16.35 52.1Q20 53.45 23.65 52.1" class="s8-switch-grip-seam"/>'
-  +'</g>'
-  +'<circle cx="20" cy="35" r="3.15" class="s8-switch-pivot" fill="url(#'+switchId+'-pivot)"/>'
+  +'<path d="M9.6 1.5H18.4L21.5 5V49L18.4 52.5H9.6L6.5 49V5Z" class="s8-switch-guide" fill="url(#'+switchId+'-metal)"/>'
+  +'<path d="M10 3.2H18L20 5.5V48.5L18 50.8H10L8 48.5V5.5Z" class="s8-switch-guide-bevel"/>'
+  +'<rect x="11.2" y="4" width="5.6" height="46" rx="2.8" class="s8-switch-slot" fill="url(#'+switchId+'-slot)"/>'
+  +'<path d="M12 5.5V48.5" class="s8-switch-slot-glint"/>'
+  +'<path d="M11.1 7H16.9 M11.1 27H16.9 M11.1 47H16.9" class="s8-switch-detents"/>'
+  +'<path d="M8.1 5.5 9.2 3.2 M19.9 5.5 18.8 3.2 M8.1 48.5 9.2 50.8 M19.9 48.5 18.8 50.8" class="s8-switch-guide-glint"/>'
   +'</svg>';
- const stem=lever.querySelector('.s8-toggle-stem'),labels=node('div','s8-toggle-labels',body),items=[];
+ const slider=node('div','s8-toggle-slider',lever);
+ const grip=node('span','s8-toggle-grip',slider);
+ node('i','s8-toggle-grip-glint',grip);
+ node('i','s8-toggle-grip-seam',grip);
+ const labels=node('div','s8-toggle-labels',body),items=[];
  const textOf=i=>String(optionLabels?.[i]||options[i]);
- for(let i=n-1;i>=0;i--){const b=node('button','s8-toggle-pos',labels,textOf(i));b.type='button';b.tabIndex=-1;b.addEventListener('click',()=>go(i));items[i]=b;}
+ for(let i=n-1;i>=0;i--){
+  const b=node('button','s8-toggle-pos',labels,textOf(i));
+  b.type='button';b.tabIndex=-1;b.style.top=togglePositionY(i,n)+'px';
+  b.addEventListener('click',()=>go(i));items[i]=b;
+ }
  const legend=node('span','s8-print',wrap,print||label);legend.title=label;
- let idx=Math.max(0,options.findIndex(o=>String(o)===String(value)));
+ let idx=Math.max(0,options.findIndex(o=>String(o)===String(value))),pointerId=null;
  const render=()=>{
-  stem.style.transformOrigin='20px 35px';stem.style.transform=leverPose(idx,n);
+  slider.style.top=togglePositionY(idx,n)+'px';
   items.forEach((b,i)=>{b.classList.toggle('is-on',i===idx);b.setAttribute('aria-pressed',String(i===idx));});
   wrap.setAttribute('aria-valuenow',String(idx));wrap.setAttribute('aria-valuetext',textOf(idx));
  };
- function go(i,fire=true){const m=Math.max(0,Math.min(n-1,i));if(m===idx)return;idx=m;render();if(fire){onChange(options[idx]);onTouch(textOf(idx).toUpperCase());}}
- lever.addEventListener('click',e=>{const r=lever.getBoundingClientRect();go(idx+(e.clientY<r.top+r.height/2?1:-1));});
+ function go(i,fire=true){
+  const m=Math.max(0,Math.min(n-1,i));
+  if(m===idx)return;
+  idx=m;render();
+  if(fire){onChange(options[idx]);onTouch(textOf(idx).toUpperCase());}
+ }
+ const chooseAt=e=>{
+  const r=lever.getBoundingClientRect(),localY=(e.clientY-r.top)/(r.height||1)*54;
+  const fraction=clamp((47-localY)/40);
+  go(Math.round(fraction*(n-1)));
+ };
+ lever.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;
+  pointerId=e.pointerId;lever.setPointerCapture?.(pointerId);chooseAt(e);e.preventDefault();
+ });
+ lever.addEventListener('pointermove',e=>{if(e.pointerId===pointerId)chooseAt(e);});
+ const release=e=>{if(e.pointerId!==pointerId)return;pointerId=null;};
+ lever.addEventListener('pointerup',release);lever.addEventListener('pointercancel',release);
  wrap.addEventListener('wheel',e=>{e.preventDefault();go(idx+(e.deltaY<0?1:-1));},{passive:false});
- wrap.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight'){go(idx+1);e.preventDefault();}if(e.key==='ArrowDown'||e.key==='ArrowLeft'){go(idx-1);e.preventDefault();}});
+ wrap.addEventListener('keydown',e=>{
+  if(e.key==='ArrowUp'||e.key==='ArrowRight'){go(idx+1);e.preventDefault();}
+  if(e.key==='ArrowDown'||e.key==='ArrowLeft'){go(idx-1);e.preventDefault();}
+  if(e.key==='Home'){go(0);e.preventDefault();}
+  if(e.key==='End'){go(n-1);e.preventDefault();}
+ });
  render();
  wrap._oiMidi={id:midiId||('HW:'+label),label,group,get:()=>idx/(n-1||1),set:t=>{idx=Math.round(clamp(t)*(n-1));render();onChange(options[idx]);}};
  return {el:wrap,holder:wrap,getValue:()=>options[idx],setValue:v=>{const i=options.findIndex(o=>String(o)===String(v));if(i>=0){idx=i;render();}}};
