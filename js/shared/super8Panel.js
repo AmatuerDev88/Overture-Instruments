@@ -133,7 +133,7 @@ export function addS8Rotary(parent,{label,print,options,optionLabels,icons,value
 
 /* Front view of a toggle lever: top position points up, bottom points down, and the middle
    position points at the viewer, so it is drawn foreshortened. The stem is drawn hanging down. */
-function leverPose(i,n){const top=i===n-1,bottom=i===0;return n>2&&!top&&!bottom?'rotate(0deg) scaleY(.32)':top?'rotate(180deg) scaleY(1)':'rotate(0deg) scaleY(1)';}
+function leverPose(i,n){const t=n>1?i/(n-1):.5;return 'translateY('+((.5-t)*14).toFixed(1)+'px)';}
 
 /* ---------- toggle switch (2 or 3 positions; last option is the top position) ---------- */
 export function addS8Toggle(parent,{label,print,options,optionLabels,value,onChange=()=>{},onTouch=()=>{},midiId,group=''}){
@@ -205,12 +205,18 @@ export function addS8Choice(parent,{label,print,options,optionLabels,value,onCha
 export function addS8Octave(parent,{label='Octave',onStep=()=>{}}){
  const wrap=node('div','s8-octave',parent);wrap.setAttribute('role','group');wrap.setAttribute('aria-label',label);
  const leds=node('div','s8-octave-leds',wrap),bulbs=['-2','-1','0','+1','+2'].map(t=>{const c=node('span','s8-octave-cell',leds);node('i','s8-octave-led',c);node('b','',c,t);return c;});
- const lever=node('div','s8-toggle-lever s8-octave-lever',wrap);
- lever.innerHTML='<svg viewBox="0 0 40 70" class="s8-toggle-art" aria-hidden="true"><ellipse cx="20" cy="35" rx="15" ry="8" class="s8-toggle-nut"/><g class="s8-toggle-stem"><rect x="17.5" y="35" width="5" height="30" rx="2.5" class="s8-toggle-shaft"/><circle cx="20" cy="66" r="4.2" class="s8-toggle-tip"/></g></svg>';
- const stem=lever.querySelector('.s8-toggle-stem');stem.style.transformOrigin='20px 35px';
+ const rail=node('div','s8-octave-rail',wrap);
+ const track=node('div','s8-octave-track',rail);
+ for(let i=0;i<5;i++)node('i','s8-octave-detent',track);
+ const thumb=node('div','s8-octave-thumb',track);
+ const cap=node('i','s8-octave-thumb-cap',thumb);
  node('span','s8-print',wrap,label);
- stem.style.transform=leverPose(1,3);const flick=dir=>{stem.style.transform=leverPose(dir>0?2:0,3);setTimeout(()=>{stem.style.transform=leverPose(1,3);},170);onStep(dir);};
- lever.addEventListener('click',e=>{const r=lever.getBoundingClientRect();flick(e.clientY<r.top+r.height/2?1:-1);});
- wrap.tabIndex=0;wrap.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){flick(1);e.preventDefault();}if(e.key==='ArrowDown'){flick(-1);e.preventDefault();}});
- return {el:wrap,setLevel:level=>bulbs.forEach((c,i)=>c.classList.toggle('is-on',i-2===level))};
+ let level=0;
+ const render=()=>{const valid=level>=-2&&level<=2;thumb.style.transform='translateX('+((valid?level:0)*100)+'%)';thumb.classList.toggle('is-invalid',!valid);bulbs.forEach((b,i)=>b.classList.toggle('is-on',valid&&i===level+2));};
+ const step=dir=>{if(!dir)return;onStep(dir);level=Math.max(-2,Math.min(2,level+dir));render();};
+ const chooseAt=e=>{const r=track.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/(r.width||1)));const target=Math.round(x*4)-2;const delta=target-level;if(delta)onStep(Math.sign(delta));level=Math.max(-2,Math.min(2,target));render();};
+ rail.addEventListener('click',chooseAt);
+ wrap.tabIndex=0;wrap.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight'){step(1);e.preventDefault();}if(e.key==='ArrowDown'||e.key==='ArrowLeft'){step(-1);e.preventDefault();}if(e.key==='Home'){const d=-2-level;if(d)onStep(Math.sign(d));level=-2;render();e.preventDefault();}if(e.key==='End'){const d=2-level;if(d)onStep(Math.sign(d));level=2;render();e.preventDefault();}});
+ render();
+ return {el:wrap,setLevel:v=>{level=Number(v);render();}};
 }
