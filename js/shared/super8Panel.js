@@ -216,7 +216,7 @@ export function addS8Octave(parent,{label='Octave',onStep=()=>{}}){
  const step=dir=>{if(!dir)return;const current=level>=-2&&level<=2?level:0;onStep(dir);level=Math.max(-2,Math.min(2,current+dir));render();};
  const chooseAt=e=>{const r=track.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/(r.width||1)));const target=Math.round(x*4)-2,current=level>=-2&&level<=2?level:0,delta=target-current;for(let i=0;i<Math.abs(delta);i++)onStep(Math.sign(delta));level=target;render();};
  rail.addEventListener('click',chooseAt);
- wrap.tabIndex=0;wrap.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight'){step(1);e.preventDefault();}if(e.key==='ArrowDown'||e.key==='ArrowLeft'){step(-1);e.preventDefault();}if(e.key==='Home'){const d=-2-level;if(d)onStep(Math.sign(d));level=-2;render();e.preventDefault();}if(e.key==='End'){const d=2-level;if(d)onStep(Math.sign(d));level=2;render();e.preventDefault();}});
+ wrap.tabIndex=0;wrap.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight'){step(1);e.preventDefault();}if(e.key==='ArrowDown'||e.key==='ArrowLeft'){step(-1);e.preventDefault();}if(e.key==='Home'){const current=level>=-2&&level<=2?level:0,d=-2-current;for(let i=0;i<Math.abs(d);i++)onStep(Math.sign(d));level=-2;render();e.preventDefault();}if(e.key==='End'){const current=level>=-2&&level<=2?level:0,d=2-current;for(let i=0;i<Math.abs(d);i++)onStep(Math.sign(d));level=2;render();e.preventDefault();}});
  render();
  return {el:wrap,setLevel:v=>{level=Number(v);render();}};
 }
