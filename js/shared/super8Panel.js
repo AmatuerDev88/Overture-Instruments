@@ -142,7 +142,7 @@ export function addS8Toggle(parent,{label,print,options,optionLabels,value,onCha
  const n=options.length,wrap=node('div','s8-toggle'+(n===2?' is-two':''),parent);
  wrap.tabIndex=0;wrap.setAttribute('role','slider');wrap.setAttribute('aria-orientation','vertical');wrap.setAttribute('aria-label',label);wrap.setAttribute('aria-valuemin','0');wrap.setAttribute('aria-valuemax',String(n-1));
  const body=node('div','s8-toggle-body',wrap),lever=node('div','s8-toggle-lever',body);
- const switchId='s8-toggle-'+(++uid);
+ const switchId='s8-toggle-'+(++uid),detentPath=Array.from({length:n},(_,i)=>'M11.1 '+togglePositionY(i,n)+'H16.9').join(' ');
  lever.innerHTML='<svg viewBox="0 0 28 54" class="s8-toggle-art" aria-hidden="true">'
   +'<defs>'
   +'<linearGradient id="'+switchId+'-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4b5155"/><stop offset=".18" stop-color="#e5e8e9"/><stop offset=".42" stop-color="#8b9296"/><stop offset=".62" stop-color="#f1f2f2"/><stop offset=".84" stop-color="#777e82"/><stop offset="1" stop-color="#41474b"/></linearGradient>'
@@ -152,7 +152,7 @@ export function addS8Toggle(parent,{label,print,options,optionLabels,value,onCha
   +'<path d="M10 3.2H18L20 5.5V48.5L18 50.8H10L8 48.5V5.5Z" class="s8-switch-guide-bevel"/>'
   +'<rect x="11.2" y="4" width="5.6" height="46" rx="2.8" class="s8-switch-slot" fill="url(#'+switchId+'-slot)"/>'
   +'<path d="M12 5.5V48.5" class="s8-switch-slot-glint"/>'
-  +'<path d="M11.1 7H16.9 M11.1 27H16.9 M11.1 47H16.9" class="s8-switch-detents"/>'
+  +'<path d="'+detentPath+'" class="s8-switch-detents"/>'
   +'<path d="M8.1 5.5 9.2 3.2 M19.9 5.5 18.8 3.2 M8.1 48.5 9.2 50.8 M19.9 48.5 18.8 50.8" class="s8-switch-guide-glint"/>'
   +'</svg>';
  const slider=node('div','s8-toggle-slider',lever);
