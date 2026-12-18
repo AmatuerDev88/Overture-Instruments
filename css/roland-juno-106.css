@@ -79,17 +79,20 @@
 .jn-dco-ctl { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; margin-right: 6px; padding-bottom: 14px; }
 .jn-wave { display: flex; gap: 3px; }
 
-/* bender lever */
-.jn-bender { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 84px; margin-right: 4px; outline: none; touch-action: none; cursor: grab; user-select: none; }
-.jn-bender:focus-visible { outline: 2px solid var(--jn-blue); outline-offset: 2px; border-radius: 4px; }
-.jn-bender-plate { position: relative; width: 80px; height: 84px; border-radius: 4px; background: linear-gradient(180deg, #202428, #0c0e10); box-shadow: 0 0 0 1px #000a, inset 0 1px #ffffff22; overflow: hidden; margin-bottom: 20px; }
-.jn-bender-slot { position: absolute; left: 8px; right: 8px; top: 50%; height: 8px; margin-top: -4px; border-radius: 4px; background: #000; box-shadow: inset 0 1px 3px #000, 0 1px #ffffff1f; }
-.jn-bender-grip { position: absolute; left: 50%; top: 50%; width: 22px; height: 52px; margin: -26px 0 0 -11px; transition: transform .06s; }
-.jn-bender-shaft { position: absolute; left: 8px; right: 8px; top: 6px; bottom: 6px; background: linear-gradient(90deg, #5a6068, #c9ccd0 50%, #565c63); border-radius: 2px; }
-.jn-bender-knob { position: absolute; left: 0; right: 0; top: 0; height: 22px; border-radius: 10px 10px 4px 4px; background: radial-gradient(circle at 40% 30%, #4a5058, #14171a 72%); box-shadow: 0 3px 4px #000a; }
+/* bender lever: shallow horizontal recess with a short, low-profile sliding handle */
+.jn-bender { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 112px; margin-right: 5px; outline: none; touch-action: none; cursor: grab; user-select: none; }
+.jn-bender:focus-visible { outline: 2px solid var(--jn-blue); outline-offset: 3px; border-radius: 3px; }
+.jn-bender-plate { position: relative; width: 110px; height: 38px; border: 1px solid #525a62; border-radius: 2px; background: linear-gradient(180deg, #343a40, #171b1f 48%, #2b3036); box-shadow: 0 1px 2px #0008, inset 0 1px #ffffff26; margin-bottom: 11px; }
+.jn-bender-slot { position: absolute; left: 7px; right: 7px; top: 50%; height: 7px; margin-top: -3.5px; border-radius: 1px; background: linear-gradient(180deg, #050607, #171a1d 50%, #050607); box-shadow: inset 0 1px 2px #000, 0 1px #ffffff2e; }
+.jn-bender-plate::before, .jn-bender-plate::after { position: absolute; bottom: -11px; color: var(--jn-ink); font: 10px/1 var(--font-mono, monospace); }
+.jn-bender-plate::before { content: '←'; left: 8px; }
+.jn-bender-plate::after { content: '→'; right: 8px; }
+.jn-bender-grip { position: absolute; left: 50%; top: 50%; width: 16px; height: 24px; margin: -12px 0 0 -8px; transition: transform .06s; }
+.jn-bender-shaft { position: absolute; left: 5px; right: 5px; top: 7px; bottom: 2px; border-radius: 1px; background: linear-gradient(90deg, #505760, #aab1b8 48%, #434a52); box-shadow: 0 0 1px #000; }
+.jn-bender-knob { position: absolute; left: 0; right: 0; top: 1px; height: 9px; border-radius: 2px; background: linear-gradient(180deg, #d0d4d8, #777f87 48%, #4a5057); box-shadow: 0 1px 2px #000a, inset 0 1px #ffffff9e; }
 .jn-bender.is-moving { cursor: grabbing; }
 .jn-bender.is-moving .jn-bender-grip { transition: none; }
-.jn-bender .jn-print { margin-top: -18px; }
+.jn-bender .jn-print { margin: 0; }
 .jn-sec-bender .jn-sec-body { align-items: flex-end; }
 
 /* patch memory strip */
