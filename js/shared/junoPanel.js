@@ -255,34 +255,36 @@ export function addJunoDigits(parent, { digits = 2, label = 'Patch number' } = {
   return { el: wrap, set };
 }
 
-/* ---------- bender lever: left/right = pitch bend, push away = LFO ---------- */
+/* ---------- bender lever: left/right = pitch bend, push back = LFO trigger ---------- */
 export function addJunoBender(parent, { label = 'Bender', onBend = () => {}, onMod = () => {}, onRelease = () => {} } = {}) {
   const wrap = node('div', 'jn-bender', parent);
   wrap.tabIndex = 0;
   wrap.setAttribute('role', 'application');
-  wrap.setAttribute('aria-label', label + ': left and right bend pitch, forward adds LFO');
+  wrap.setAttribute('aria-label', label + ': move left or right to bend pitch; push toward the back to trigger LFO vibrato');
+  node('span', 'jn-print', wrap, 'BENDER');
   const plate = node('div', 'jn-bender-plate', wrap);
   node('i', 'jn-bender-slot', plate);
   const grip = node('div', 'jn-bender-grip', plate);
   node('i', 'jn-bender-shaft', grip);
   node('i', 'jn-bender-knob', grip);
-  node('span', 'jn-print', wrap, 'BENDER');
   let bend = 0;
   let mod = 0;
   let pid = null;
   let keyDir = 0;
   const render = () => {
-    const w = plate.clientWidth || 100;
-    const travel = Math.max(0, (w - grip.offsetWidth) / 2 - 4);
-    grip.style.transform = 'translate(' + bend * travel + 'px,' + (-mod * 12) + 'px)';
+    const w = plate.clientWidth || 110;
+    const gripWidth = grip.offsetWidth || 16;
+    const travel = Math.max(0, (w - gripWidth) / 2 - 5);
+    grip.style.transform = 'translate(' + bend * travel + 'px,' + (-mod * 3) + 'px)';
     wrap.dataset.bend = bend.toFixed(2);
     wrap.dataset.mod = mod.toFixed(2);
   };
   const apply = (e) => {
     const r = plate.getBoundingClientRect();
-    const half = Math.max(1, r.width / 2 - 12);
+    const half = Math.max(1, r.width / 2 - 14);
     bend = clamp(((e.clientX - r.left) - r.width / 2) / half, -1, 1);
-    mod = clamp((r.top + r.height / 2 - e.clientY) / 28, 0, 1);
+    // The Juno-106 uses a push-back switch for LFO trigger, not a continuous Y modulation axis.
+    mod = e.clientY <= r.top + r.height * 0.22 ? 1 : 0;
     render();
     onBend(bend);
     onMod(mod);
@@ -299,12 +301,19 @@ export function addJunoBender(parent, { label = 'Bender', onBend = () => {}, onM
   const release = (e) => {
     if (e.pointerId !== pid) return;
     pid = null;
+    mod = 0;
+    render();
     wrap.classList.remove('is-moving');
     onRelease();
   };
   wrap.addEventListener('pointerup', release);
   wrap.addEventListener('pointercancel', release);
   wrap.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!e.repeat) { mod = 1; render(); onMod(1); }
+      return;
+    }
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
     if (e.repeat) return;
@@ -312,6 +321,7 @@ export function addJunoBender(parent, { label = 'Bender', onBend = () => {}, onM
     bend = keyDir; render(); onBend(bend);
   });
   wrap.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowUp' && mod) { mod = 0; render(); onMod(0); }
     if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && keyDir) { keyDir = 0; onRelease(); }
   });
   render();
@@ -319,7 +329,7 @@ export function addJunoBender(parent, { label = 'Bender', onBend = () => {}, onM
     el: wrap,
     /** Follow the sounding value (computer keys, MIDI pitch bend) without firing callbacks. */
     setBend: (v) => { bend = clamp(v, -1, 1); render(); },
-    setMod: (v) => { mod = clamp(v); render(); },
+    setMod: (v) => { mod = clamp(v) >= 0.5 ? 1 : 0; render(); },
     refresh: render,
   };
 }
