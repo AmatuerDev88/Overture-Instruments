@@ -1,11 +1,124 @@
-/* roland-juno-106.css - Juno: black panel, cream legends, red/orange/blue section accents. */
-.juno-shell { --pn-shell: #1f1f22; --pn-shell-edge: #52555c; --pn-section: #141416; --pn-border: #3d3f45; --pn-accent: #ff6a3d; --pn-accent-glow: rgba(255,106,61,.5); --pn-display-bg: #1a0806; --pn-display-ink: #ff8a5c; --pn-led-off: #3a1a10; }
-.juno-shell .pn-brand img { height: 20px; }
-.juno-shell .pn-model b { color: #f4efe3; }
-.juno-row { grid-template-columns: .7fr 1.6fr .5fr 1.9fr .6fr 1.5fr .9fr; }
-.juno-row-bottom { grid-template-columns: 1.2fr 2fr; }
-.juno-shell .pn-section:nth-child(2) h2, .juno-shell .pn-section:nth-child(4) h2 { color: #ffb75e; }
-.juno-shell .pn-section:nth-child(7) h2 { color: #7de4ff; }
-.juno-shell .pn-knob .lp-knob-label { color: #e8dfcf; }
-@media (max-width: 1200px) { .juno-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 760px) { .juno-row, .juno-row-bottom { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* roland-juno-106.css - Juno-106 faceplate: cool-grey panel, blue / white / red / orange print,
+   grey fader caps with a white line, blue / cream / orange buttons, red two-digit display. */
+.jn-page { --jn-panel: #aeb4bb; --jn-panel-hi: #bcc2c8; --jn-panel-lo: #9ea5ad; --jn-ink: #1b1f24; --jn-muted: #3d444c;
+  --jn-blue: #1d5aa8; --jn-orange: #e8631a; --jn-red: #c4262e; --jn-white: #f4f5f6; --jn-cream: #e6dcc2;
+  min-height: 100vh; padding: 14px; display: grid; place-items: start center; align-content: start; gap: 10px; }
+.jn-chassis { width: min(1380px, 100%); margin: 0 auto; padding: 10px 12px 12px; border-radius: 6px 6px 8px 8px; color: var(--jn-ink);
+  background: linear-gradient(180deg, var(--jn-panel-hi), var(--jn-panel) 30%, var(--jn-panel-lo));
+  border: 1px solid #6c737b; box-shadow: 0 24px 60px #000a, inset 0 1px #ffffff80, inset 0 -3px 0 #00000026; }
+
+/* brand strip */
+.jn-brandbar { display: flex; align-items: center; gap: 12px; padding: 0 4px 8px; }
+.jn-logo { height: 18px; width: auto; filter: brightness(0); opacity: .85; }
+.jn-model { display: flex; align-items: baseline; gap: 10px; line-height: 1; }
+.jn-model b { font: 700 19px/1 var(--font-sans, system-ui); letter-spacing: .12em; color: var(--jn-ink); }
+.jn-model span { font: 500 8px/1 var(--font-mono, monospace); letter-spacing: .16em; color: var(--jn-muted); }
+
+/* sliders row */
+.jn-panel { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 6px; }
+.jn-bank { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 5px; }
+.jn-sec { display: flex; flex-direction: column; flex: 0 0 auto; padding: 0 0 6px; border-radius: 3px; background: #ffffff1a; border: 1px solid #00000030; }
+.jn-sec-head { margin: 0 0 6px; padding: 3px 8px; border-radius: 2px 2px 0 0; font: 700 9px/1.2 var(--font-sans, system-ui); letter-spacing: .18em; text-align: center; color: #fff; background: var(--jn-ink); }
+.jn-tone-blue > .jn-sec-head { background: var(--jn-blue); }
+.jn-tone-orange > .jn-sec-head { background: var(--jn-orange); }
+.jn-tone-red > .jn-sec-head { background: var(--jn-red); }
+.jn-tone-white > .jn-sec-head { background: var(--jn-white); color: var(--jn-ink); box-shadow: inset 0 0 0 1px #0000002e; }
+.jn-tone-ink > .jn-sec-head { background: #2a3037; }
+.jn-sec-body { display: flex; align-items: flex-end; justify-content: center; gap: 0; padding: 0 4px; flex: 1 1 auto; }
+
+/* fader */
+.jn-slider { --h: 104px; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 32px; outline: none; touch-action: none; cursor: ns-resize; user-select: none; }
+.jn-slider:focus-visible { outline: 2px solid var(--jn-blue); outline-offset: 2px; border-radius: 3px; }
+.jn-slider-body { position: relative; display: flex; gap: 1px; height: calc(var(--h) + 30px); width: 100%; justify-content: center; }
+.jn-scale { position: relative; width: 8px; margin: 15px 0; }
+.jn-slider.has-scale .jn-scale { width: 14px; }
+.jn-tick { position: absolute; right: 0; width: 3px; height: 1px; background: var(--jn-ink); opacity: .75; }
+.jn-tick.is-major { width: 5px; opacity: 1; }
+.jn-scale-num { position: absolute; left: -1px; transform: translateY(50%); font: 600 7px/1 var(--font-mono, monospace); color: var(--jn-ink); }
+.jn-track { position: relative; width: 23px; height: 100%; }
+.jn-slot { position: absolute; left: 50%; top: 15px; bottom: 15px; width: 5px; margin-left: -2.5px; border-radius: 3px; background: linear-gradient(90deg, #050607, #2a2e33 50%, #050607); box-shadow: 0 0 0 1px #00000070, 0 1px #ffffff4d; }
+.jn-cap { position: absolute; left: 50%; width: 21px; height: 30px; margin: 0 0 -15px -10.5px; border-radius: 2px;
+  background: linear-gradient(90deg, #6d737a, #9aa0a6 35%, #7a8087 70%, #5c6269); box-shadow: 0 3px 4px #0008, inset 0 1px #ffffff55, inset 0 -1px #0000004d; }
+.jn-cap-line { position: absolute; left: 3px; right: 3px; top: 50%; height: 2px; margin-top: -1px; background: #fff; }
+.jn-slider.is-moving .jn-cap { box-shadow: 0 1px 2px #000a, inset 0 1px #ffffff55; }
+
+/* legends */
+.jn-print { font: 700 8px/1.1 var(--font-sans, system-ui); letter-spacing: .08em; text-align: center; color: var(--jn-ink); white-space: nowrap; }
+.jn-group-print { font: 700 7px/1 var(--font-sans, system-ui); letter-spacing: .14em; color: var(--jn-muted); text-align: center; margin-top: 2px; }
+
+/* buttons */
+.jn-btn-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 30px; }
+.jn-led { width: 7px; height: 4px; border-radius: 1px; background: #4a1013; box-shadow: inset 0 0 0 1px #00000080; }
+.jn-led-green { background: #12361b; }
+.jn-led-amber { background: #4a3210; }
+.jn-led-red.is-on { background: #ff3b30; box-shadow: 0 0 6px #ff3b30, inset 0 0 0 1px #00000040; }
+.jn-led-green.is-on { background: #43e66a; box-shadow: 0 0 6px #43e66a; }
+.jn-led-amber.is-on { background: #ffb02e; box-shadow: 0 0 6px #ffb02e; }
+.jn-btn { width: 26px; height: 18px; padding: 0; border: 0; border-radius: 2px; cursor: pointer; position: relative;
+  background: linear-gradient(180deg, var(--c1, #efe6cd), var(--c2, #cfc29f)); box-shadow: 0 2px 0 #0007, 0 3px 3px #0005, inset 0 1px #ffffff99; }
+.jn-btn:active, .jn-btn.is-lit { transform: translateY(1px); box-shadow: 0 1px 0 #0007, inset 0 1px #00000026; }
+.jn-btn:focus-visible { outline: 2px solid var(--jn-blue); outline-offset: 2px; }
+.jn-btn-cream { --c1: #efe6cd; --c2: #cdbf9a; }
+.jn-btn-blue { --c1: #3b78c4; --c2: #1d4f95; }
+.jn-btn-orange { --c1: #f08a4b; --c2: #cf5410; }
+.jn-btn.is-empty { opacity: .45; }
+.jn-radio { display: flex; flex-direction: column; align-items: center; }
+.jn-radio-row { display: flex; gap: 3px; }
+.jn-radio.is-vertical .jn-radio-row { flex-direction: column; gap: 4px; }
+
+/* slide switch */
+.jn-switch { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 36px; }
+.jn-switch .jn-print.is-active { color: var(--jn-red); }
+.jn-switch-body { position: relative; width: 18px; height: 40px; padding: 0; border: 0; border-radius: 3px; cursor: pointer; background: linear-gradient(90deg, #1b1e22, #3b4045 50%, #1b1e22); box-shadow: 0 0 0 1px #000a, inset 0 0 4px #000; }
+.jn-switch-body:focus-visible { outline: 2px solid var(--jn-blue); outline-offset: 2px; }
+.jn-switch-lever { position: absolute; left: 3px; right: 3px; height: 15px; border-radius: 2px; background: linear-gradient(90deg, #858b92, #d7dadd 45%, #7a8087); box-shadow: 0 2px 3px #000a; transition: top .08s; }
+.jn-switch-body[data-pos="top"] .jn-switch-lever { top: 3px; }
+.jn-switch-body[data-pos="bottom"] .jn-switch-lever { top: 22px; }
+
+/* DCO range / wave buttons sit to the left of the DCO faders */
+.jn-dco-ctl { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; margin-right: 6px; padding-bottom: 14px; }
+.jn-wave { display: flex; gap: 3px; }
+
+/* bender lever */
+.jn-bender { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 84px; margin-right: 4px; outline: none; touch-action: none; cursor: grab; user-select: none; }
+.jn-bender:focus-visible { outline: 2px solid var(--jn-blue); outline-offset: 2px; border-radius: 4px; }
+.jn-bender-plate { position: relative; width: 80px; height: 84px; border-radius: 4px; background: linear-gradient(180deg, #202428, #0c0e10); box-shadow: 0 0 0 1px #000a, inset 0 1px #ffffff22; overflow: hidden; margin-bottom: 20px; }
+.jn-bender-slot { position: absolute; left: 8px; right: 8px; top: 50%; height: 8px; margin-top: -4px; border-radius: 4px; background: #000; box-shadow: inset 0 1px 3px #000, 0 1px #ffffff1f; }
+.jn-bender-grip { position: absolute; left: 50%; top: 50%; width: 22px; height: 52px; margin: -26px 0 0 -11px; transition: transform .06s; }
+.jn-bender-shaft { position: absolute; left: 8px; right: 8px; top: 6px; bottom: 6px; background: linear-gradient(90deg, #5a6068, #c9ccd0 50%, #565c63); border-radius: 2px; }
+.jn-bender-knob { position: absolute; left: 0; right: 0; top: 0; height: 22px; border-radius: 10px 10px 4px 4px; background: radial-gradient(circle at 40% 30%, #4a5058, #14171a 72%); box-shadow: 0 3px 4px #000a; }
+.jn-bender.is-moving { cursor: grabbing; }
+.jn-bender.is-moving .jn-bender-grip { transition: none; }
+.jn-bender .jn-print { margin-top: -18px; }
+.jn-sec-bender .jn-sec-body { align-items: flex-end; }
+
+/* patch memory strip */
+.jn-memory { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 18px; margin: 8px 0 6px; padding: 6px 10px; border-radius: 3px; background: #ffffff1a; border: 1px solid #00000030; }
+.jn-mem-write { display: flex; align-items: flex-end; gap: 14px; }
+.jn-manual { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 40px; }
+.jn-mem-display { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.jn-digits { display: flex; gap: 4px; padding: 5px 8px; border-radius: 3px; background: #170607; box-shadow: inset 0 0 0 1px #000, inset 0 2px 6px #000, 0 1px #ffffff55; }
+.jn-digit { width: 20px; height: 30px; }
+.jn-seg { fill: #3c1214; }
+.jn-seg.is-on { fill: #ff3b2f; filter: drop-shadow(0 0 3px #ff3b2f); }
+
+/* keyboard */
+.jn-keys .pn-keybed { margin-top: 4px; padding: 8px; border-radius: 3px; background: linear-gradient(180deg, #23272b, #0c0e10); border-color: #00000080; }
+.jn-keys .pn-wheels { display: none; }
+.jn-keys .pn-keybed { grid-template-columns: minmax(0, 1fr); }
+.jn-keys .pn-keybed .lp-keyboard { height: clamp(100px, 10vw, 124px); }
+
+/* Overture tray under the instrument */
+.jn-tray { --pn-shell: #1f1f22; --pn-shell-edge: #52555c; --pn-section: #141416; --pn-border: #3d3f45; --pn-accent: #ff6a3d; --pn-accent-glow: rgba(255,106,61,.5); --pn-display-bg: #1a0806; --pn-display-ink: #ff8a5c; --pn-led-off: #3a1a10;
+  width: min(1380px, 100%); margin: 0 auto; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; border: 1px solid var(--pn-shell-edge); border-radius: 8px; background: linear-gradient(180deg, #1f1f22, #141416); color: #e8dfcf; }
+.jn-tray .pn-display { flex: 0 1 300px; }
+.jn-tray .pn-midi { color: #9aa0a6; font: 9px var(--font-mono, monospace); letter-spacing: .06em; }
+.jn-tray .jn-tray-memory { flex: 1 1 520px; margin: 0; }
+.jn-tray .pn-footer { flex: 1 1 100%; margin: 0; }
+
+@media (max-width: 760px) {
+  .jn-page { padding: 8px; }
+  .jn-chassis { padding: 8px; }
+  .jn-model span { display: none; }
+  .jn-memory { gap: 10px; }
+}

@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v188';
+const CACHE = 'overture-shell-v189';
 const APP_SHELL = [
   '/account',
   '/login',
@@ -69,7 +69,7 @@ const APP_SHELL = [
   '/css/knobs.css',
   '/css/panel.css',
   '/css/prophet10.css',
-  '/css/roland-juno-106.css',
+  '/css/roland-juno-106.css?v=20261218-juno-faceplate-r1',
   '/css/roland-tr-808.css',
   '/css/site-footer.css',
   '/css/site-theme-polish.css?v=20261117-inter-type-r1',
@@ -192,6 +192,7 @@ const APP_SHELL = [
   '/js/prophet10.js',
   '/js/udo-super-8.js?v=20261217-super8-compact-r1',
   '/js/roland-juno-106.js',
+  '/js/shared/junoPanel.js',
   '/js/roland-tr-808.js',
   '/js/oberheim-eight-voice.js',
   '/js/hohner-d6.js?v=20261106-audio-r1',
