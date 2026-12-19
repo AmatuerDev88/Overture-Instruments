@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v189';
+const CACHE = 'overture-shell-v190';
 const APP_SHELL = [
   '/account',
   '/login',
@@ -51,7 +51,7 @@ const APP_SHELL = [
   '/js/library.js?v=20261119-tile-consistency-r1',
   '/js/launcher-components.js?v=20261119-tile-consistency-r1',
   '/css/knobs.css',
-  '/css/korg-ms-20.css',
+  '/css/korg-ms-20.css?v=20261219-faceplate-r1',
   '/css/mellotron-m400.css',
   '/css/mellotron-m400.css?v=20261104-centered-47key-r2',
   '/css/little-phatty.css?v=20261116-toolbar-offset-r1',
@@ -167,7 +167,8 @@ const APP_SHELL = [
   '/js/engine/app.js',
   '/js/experiments/labs.js',
   '/js/home.js',
-  '/js/korg-ms-20.js',
+  '/js/korg-ms-20.js?v=20261219-faceplate-r1',
+  '/js/shared/ms20Panel.js',
   '/js/launcher-components.js',
   '/js/library.js',
   '/js/mellotron-m400.js',

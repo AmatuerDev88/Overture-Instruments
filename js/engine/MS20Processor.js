@@ -41,6 +41,7 @@ class MS20Processor extends AudioWorkletProcessor {
     this.pitchDecimSum = 0; this.pitchDecimCount = 0; this.pitchTargetCv = 0; this.pitchCv = 0;
     this.pitchSlew = 1 - Math.exp(-1 / (this.sr * 0.02)); this.pitchLostSamples = 0;
     this.pitchValid = false; this.pitchHz = 0; this.pitchMidi = 60; this.pitchConfidence = 0; this.pitchMessageCounter = 0;
+    this.lampBlocks = 0; this.lampPeak = 0;
     this.scheduled = [];
     this.trigPrev = { EG1_TRIG_IN: 0, EG2_TRIG_IN: 0 }; this.src = {};
     this.port.onmessage = (e) => this._msg(e.data);
@@ -125,7 +126,7 @@ class MS20Processor extends AudioWorkletProcessor {
         this.esp[0] += eHi * (x - this.esp[0]); // low-pass
         const hp = this.esp[0] - this.esp[1]; this.esp[1] += (1 - eLo) * (this.esp[0] - this.esp[1]); // high-pass via subtracting a low-pass
         esp = hp;
-        const a = Math.abs(esp); this.espEnv += (a > this.espEnv ? 0.02 : 0.0008) * (a - this.espEnv);
+        const a = Math.abs(esp); if (a > this.lampPeak) this.lampPeak = a; this.espEnv += (a > this.espEnv ? 0.02 : 0.0008) * (a - this.espEnv);
         espTrig = this.espEnv > p.espThreshold * 0.5 ? 1 : 0;
       }
       // S&H
@@ -186,6 +187,13 @@ class MS20Processor extends AudioWorkletProcessor {
       this.gain += (p.volume * p.volume - this.gain) * 0.002;
       let y = sat(x * 1.2) * this.vcaSm * this.gain * 0.9;
       L[n] = y; R[n] = y;
+    }
+    // Front-panel lamp state (about every 23 ms): the page interpolates the MG lamp from phase and rate.
+    this.lampBlocks += 1;
+    if (this.lampBlocks >= 8) {
+      this.lampBlocks = 0;
+      this.port.postMessage({ t: 'lamps', mgPh: this.mgPh, mgHz, mgSkew: clamp(p.mgWave, 0.02, 0.98), gate: this.gate, espTrig: this.src.ESP_TRIG > 0.5, espPeak: this.lampPeak > 0.9 });
+      this.lampPeak = 0;
     }
     return true;
   }
