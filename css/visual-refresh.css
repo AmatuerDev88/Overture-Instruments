@@ -33,7 +33,7 @@ html.omni-launcher-mode body.omni-page {
   background: var(--bg) !important;
 }
 
-html.omni-launcher-mode body.omni-page .site-noise {
+body.omni-page .site-noise {
   display: none !important;
 }
 
@@ -611,7 +611,7 @@ html[data-theme="light"] .community-feature-region::before {
 
 @media (max-width: 980px) {
   .story-layout {
-    grid-template-columns: minmax(72px, 1fr) minmax(0, 1fr) minmax(72px, 1fr);
+    grid-template-columns: minmax(72px, .3fr) minmax(0, 2.4fr) minmax(72px, .3fr);
   }
 
   .story-layout::before,
