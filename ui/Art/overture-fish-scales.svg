@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">Overture fish-scale pattern</title>
+  <desc id="desc">An understated repeating pattern of overlapping scales in amber, cyan, green and violet.</desc>
+  <defs>
+    <linearGradient id="accent-spectrum" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb75e"/>
+      <stop offset=".34" stop-color="#7de4ff"/>
+      <stop offset=".67" stop-color="#82e6a8"/>
+      <stop offset="1" stop-color="#c493ff"/>
+    </linearGradient>
+    <pattern id="fish-scales" width="160" height="120" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="url(#accent-spectrum)" stroke-width="1.7" stroke-linecap="round" opacity=".56">
+        <path d="M-80 60 C-80 26 -44 0 0 0 C44 0 80 26 80 60 M80 60 C80 26 116 0 160 0 C204 0 240 26 240 60"/>
+        <path d="M0 120 C0 86 36 60 80 60 C124 60 160 86 160 120 M-160 120 C-160 86 -124 60 -80 60 C-36 60 0 86 0 120"/>
+      </g>
+    </pattern>
+    <radialGradient id="fade" cx="50%" cy="50%" r="72%">
+      <stop offset="0" stop-color="#fff" stop-opacity=".92"/>
+      <stop offset=".7" stop-color="#fff" stop-opacity=".82"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="edge-fade">
+      <rect width="1200" height="800" fill="url(#fade)"/>
+    </mask>
+  </defs>
+  <rect width="1200" height="800" fill="url(#fish-scales)" mask="url(#edge-fade)"/>
+</svg>
