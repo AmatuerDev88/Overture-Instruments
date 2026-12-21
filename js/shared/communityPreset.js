@@ -497,7 +497,7 @@ const EMULATOR_TOPBAR_INFO = {
       sections: [
         ['Play the manuals', 'Click either on-screen keyboard. On your computer, the upper manual uses Q 2 W 3 E R 5 T 6 Y 7 U I 9 O 0 P [ = ], while the lower manual uses Z S X D C V G B H N J M , L . ; /.'],
         ['Choose an organ', 'Use ORGAN MODEL to switch between B3, VOX, FARF and PIPE. The drawbars relabel for each model, and the Pipe model swaps them for stops and couplers. DRWB A and DRWB B beside each keyboard choose the sounding drawbar set.'],
-        ['Performance controls', 'VIB / CHORUS selects V1 to C3 and switches it on for the upper and lower manuals. ROTOR SPEAKER offers STOP, SLOW and FAST. PERCUSSION (B3, Swell B set) has ON, SOFT, FAST and THIRD. REVERB and OVERDRIVE have knobs and on/off buttons. PEDAL shows the pedal keys and TO GREAT plays the pedal drawbars from the lower manual.'],
+        ['Performance controls', 'VIB / CHORUS has VIBRATO V1 to V3 and CHORUS C1 to C3; APPLY TO switches it on or off for the UPPER and LOWER manuals. ROTOR SPEAKER offers STOP, SLOW and FAST. PERCUSSION (B3, Swell B set) has ON, SOFT, FAST and THIRD. REVERB and OVERDRIVE have knobs and on/off buttons. PEDAL shows the pedal keys and TO GREAT plays the pedal drawbars from the lower manual.'],
         ['MIDI', 'Connect a controller to play notes. Sustain, expression, volume, program changes and the mod-wheel rotary switch are supported.']
       ]
     }

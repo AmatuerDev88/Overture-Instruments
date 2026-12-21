@@ -69,7 +69,7 @@ const COMPUTER_KEY_MAP = new Map([
 
 /* ---- hardware vocabulary ------------------------------------------------------------------------------------- */
 const CHASSIS_WIDTH = 1640;
-const BAR_HEIGHT = 164;      // drawbar travel box (design px)
+const BAR_HEIGHT = 252;      // drawbar travel box (design px)
 const BAR_CAP = 28;          // drawbar cap height
 // Engine value 0 = drawbar fully out (Hammond 8, loudest); 8 = fully in (0, silent).
 const BAR_COLORS = ['brown', 'brown', 'white', 'white', 'black', 'white', 'black', 'black', 'white'];
@@ -85,7 +85,7 @@ const LEGENDS = {
 };
 const MODELS = [['B3', 'B3'], ['VX', 'VOX'], ['Farf', 'FARF'], ['Pipe', 'PIPE']];
 const MODEL_LINE = { B3: 'B3 TONEWHEEL', VX: 'VOX TRANSISTOR', Farf: 'FARFISA COMBO', Pipe: 'PIPE ORGAN' };
-const VIB_MODES = ['V1', 'V2', 'V3', 'C1', 'C2', 'C3'];
+const VIB_MODES = ['V1', 'V2', 'V3', 'C1', 'C2', 'C3'];  // vibrato 1-3, chorus 1-3
 const PIPE_DIVISIONS = [
   { label: 'SWELL \u00b7 UPPER MANUAL', offset: 9, stops: ["Fugara 8'", "Rohrfl\u00f6te 8'", "Principal 4'", "Spitzfl\u00f6te 4'", "Nasat 3'", "Fl\u00f6te 2'", 'Vox Celeste', 'Scharf II-III', "Oboe 8'"] },
   { label: 'PEDAL', offset: 18, stops: ["Subbass 16'", "Fagot 16'", "Gedackt 8'"] },
@@ -462,21 +462,16 @@ class NordC2D {
     const rail = h('div', 'c2d-rail', parent);
     const vib = box(rail, 'VIB / CHORUS', 'c2d-box--vib');
     this.vibTitle = vib.heading;
-    const leds = h('div', 'c2d-vib-modes', vib.body);
     this.vibOptions = {};
-    VIB_MODES.forEach((mode) => {
-      const option = h('button', 'c2d-vib-option', leds);
-      option.type = 'button';
-      option.setAttribute('aria-label', `${mode} ${mode.startsWith('V') ? 'vibrato' : 'chorus'}`);
-      h('i', 'c2d-led', option);
-      h('span', '', option, mode);
-      option.addEventListener('click', () => this._setVibMode(mode));
-      this.vibOptions[mode] = option;
+    [['VIBRATO', ['V1', 'V2', 'V3'], 'vibrato'], ['CHORUS', ['C1', 'C2', 'C3'], 'chorus']].forEach(([name, modes, noun]) => {
+      h('span', 'c2d-rowlabel', vib.body, name);
+      modes.forEach((mode) => {
+        this.vibOptions[mode] = makeKey(vib.body, mode, { onPress: () => this._setVibMode(mode), ariaLabel: `${mode} ${noun}` });
+      });
     });
-    const vibKeys = h('div', 'c2d-vib-keys', vib.body);
-    makeKey(vibKeys, 'SELECT', { momentary: true, onPress: () => this._setVibMode(VIB_MODES[(VIB_MODES.indexOf(this.vibMode) + 1) % VIB_MODES.length]), title: 'Step through V1 V2 V3 C1 C2 C3' });
-    this.keys.vibUpper = makeKey(vibKeys, 'UPPER', { onPress: () => this._toggleVib(1), ariaLabel: 'Vibrato on the upper manual' });
-    this.keys.vibLower = makeKey(vibKeys, 'LOWER', { onPress: () => this._toggleVib(0), ariaLabel: 'Vibrato on the lower manual' });
+    h('span', 'c2d-rowlabel', vib.body, 'APPLY TO');
+    this.keys.vibUpper = makeKey(vib.body, 'UPPER', { onPress: () => this._toggleVib(1), ariaLabel: 'Vibrato or chorus on the upper manual' });
+    this.keys.vibLower = makeKey(vib.body, 'LOWER', { onPress: () => this._toggleVib(0), ariaLabel: 'Vibrato or chorus on the lower manual' });
 
     const lower = h('div', 'c2d-rail-low', rail);
     const rotor = box(lower, 'ROTOR SPEAKER', 'c2d-box--rotor');
@@ -811,7 +806,7 @@ class NordC2D {
     const manuals = this.engine.manuals;
     const active = [1, 0].map((index) => manuals[index].vibrato).filter((mode) => mode !== 'OFF');
     if (active.length && VIB_MODES.includes(active[0])) this.vibMode = active[0];
-    Object.entries(this.vibOptions).forEach(([mode, option]) => option.classList.toggle('is-on', mode === this.vibMode));
+    Object.entries(this.vibOptions).forEach(([mode, key]) => key.set(mode === this.vibMode));
     this.keys.vibUpper.set(manuals[1].vibrato !== 'OFF');
     this.keys.vibLower.set(manuals[0].vibrato !== 'OFF');
   }
@@ -839,9 +834,12 @@ class NordC2D {
     this._flash(MODEL_LINE[this.engine.model]);
   }
 
+  /** Pick V1-C3. If vibrato is off on both manuals, picking a type switches it on for both so the button always does something. */
   _setVibMode(mode) {
     this.vibMode = mode;
-    [0, 1].forEach((index) => { if (this.engine.manuals[index].vibrato !== 'OFF') this.engine.setVibrato(index, mode); });
+    const manuals = this.engine.manuals;
+    const targets = [0, 1].filter((index) => manuals[index].vibrato !== 'OFF');
+    (targets.length ? targets : [0, 1]).forEach((index) => this.engine.setVibrato(index, mode));
     this._syncVibrato();
     this._flash(this.engine.model === 'Pipe' ? `TREMULANT ${mode}` : `VIB/CHORUS ${mode}`);
   }

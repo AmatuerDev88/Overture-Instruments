@@ -34,16 +34,17 @@ body.nord-c2d-body {
   border-radius: 10px; box-shadow: 0 40px 90px #000d, 0 0 0 1px #000;
 }
 
-/* ---- bordeaux wooden cheeks ---- */
+/* ---- red side cheeks (the original C2D page's Nord red: vertical gradient, fine grain, lit top edge) ---- */
 .c2d-cheek {
   position: relative;
-  background:
-    repeating-linear-gradient(92deg, rgba(0, 0, 0, .00) 0 5px, rgba(0, 0, 0, .10) 5px 6px, rgba(255, 255, 255, .025) 6px 8px),
-    linear-gradient(90deg, #2a040c 0%, #4f0a18 28%, #611020 46%, #430812 74%, #1f0308 100%);
+  background-color: #a90e18;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .015' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #c8141c, #9f0d14 45%, #7d0a10 100%);
+  box-shadow: inset 0 1px #ffffff40, inset 0 -2px #4a0509, inset 0 0 0 1px #65050b;
 }
-.c2d-cheek::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .13), transparent 22%, transparent 78%, rgba(0, 0, 0, .35)); pointer-events: none; }
-.c2d-cheek--left { border-radius: 10px 0 0 10px; box-shadow: inset -2px 0 3px #0008, inset 1px 0 0 #ffffff24; }
-.c2d-cheek--right { border-radius: 0 10px 10px 0; box-shadow: inset 2px 0 3px #0008, inset -1px 0 0 #ffffff24; }
+.c2d-cheek--left { border-radius: 10px 0 0 10px; }
+.c2d-cheek--right { border-radius: 0 10px 10px 0; }
 
 .c2d-body { min-width: 0; display: flex; flex-direction: column; background: #0c0c0d; }
 
@@ -86,7 +87,7 @@ body.nord-c2d-body {
 /* ---- buttons: grey rubber with a red LED above and the legend printed below ---- */
 .c2d-key { display: grid; justify-items: center; gap: 4px; width: 50px; }
 .c2d-led { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--c2d-led-off); box-shadow: inset 0 1px 1px #000b, 0 0 0 1px #0009; transition: background .08s, box-shadow .08s; }
-.c2d-key.is-on .c2d-led, .c2d-key.is-held .c2d-led, .c2d-vib-option.is-on .c2d-led, .c2d-led.is-lit {
+.c2d-key.is-on .c2d-led, .c2d-key.is-held .c2d-led, .c2d-led.is-lit {
   background: var(--c2d-led); box-shadow: 0 0 7px 2px #ff3a2da8, inset 0 0 2px #ffd3cc, 0 0 0 1px #4a0a06;
 }
 .c2d-btn {
@@ -97,7 +98,7 @@ body.nord-c2d-body {
 }
 .c2d-btn:hover { filter: brightness(1.06); }
 .c2d-btn:active, .c2d-key.is-held .c2d-btn { transform: translateY(1.5px); box-shadow: inset 0 1px #ffffff80, inset 0 -1px #5d5e5c, 0 0 0 #050505, 0 1px 2px #000a; }
-.c2d-btn:focus-visible, .c2d-dial:focus-visible, .c2d-bar:focus-visible, .c2d-vib-option:focus-visible, .c2d-menu select:focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; }
+.c2d-btn:focus-visible, .c2d-dial:focus-visible, .c2d-bar:focus-visible, .c2d-menu select:focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; }
 .c2d-btn:disabled { cursor: not-allowed; filter: none; }
 .c2d-key.is-disabled { opacity: .4; }
 .c2d-legend { font: 700 8.5px/1.15 var(--font-ui); letter-spacing: .07em; text-align: center; text-transform: uppercase; color: var(--c2d-ink); white-space: nowrap; }
@@ -135,9 +136,9 @@ body.nord-c2d-body {
 /* ---- row B: left rail + drawbar field ---- */
 .c2d-rowb { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 10px; margin-top: 20px; align-items: stretch; }
 .c2d-rail { display: grid; grid-template-rows: auto 1fr; gap: 16px; }
-.c2d-vib-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 4px; width: 100%; }
-.c2d-vib-option { display: grid; justify-items: center; gap: 3px; padding: 2px 0; border: 0; background: none; cursor: pointer; color: var(--c2d-ink); font: 800 9px var(--font-ui); letter-spacing: .08em; }
-.c2d-vib-keys { display: flex; justify-content: space-around; width: 100%; margin-top: 4px; }
+.c2d-box--vib .c2d-box-body { display: grid; grid-template-columns: 62px repeat(3, 44px); justify-content: center; align-items: start; gap: 8px 6px; }
+.c2d-box--vib .c2d-key { width: 44px; }
+.c2d-rowlabel { align-self: center; padding-top: 4px; font: 800 8.5px/1.15 var(--font-ui); letter-spacing: .12em; color: var(--c2d-head); }
 .c2d-rail-low { display: grid; grid-template-columns: 1fr 100px; gap: 8px; }
 .c2d-box--rotor .c2d-box-body { flex-wrap: nowrap; gap: 4px; justify-content: space-between; }
 .c2d-box--rotor .c2d-key { width: 34px; }
@@ -158,11 +159,11 @@ body.nord-c2d-body {
 .c2d-fr b { font-weight: 800; border-bottom: 1px solid currentColor; padding: 0 1px; }
 .c2d-fr i { font-style: normal; font-weight: 800; }
 
-.c2d-bar { position: relative; width: 100%; height: 164px; cursor: ns-resize; touch-action: none; --t: 1; --cap: 28px; }
+.c2d-bar { position: relative; width: 100%; height: 252px; cursor: ns-resize; touch-action: none; --t: 1; --cap: 28px; }
 .c2d-slot { position: absolute; left: calc(50% - 6px); width: 12px; top: 6px; bottom: 6px; border-radius: 3px; background: linear-gradient(90deg, #000, #19191a 45%, #000); box-shadow: 0 0 0 1px #000, 0 0 0 2px #414144, inset 0 0 4px #000; }
-.c2d-scale i { position: absolute; left: calc(50% + 9px); top: calc(var(--cap) / 2 + (var(--n) / 8) * (164px - var(--cap)) - 4px); font: 700 7px/8px var(--font-ui); font-style: normal; color: var(--c2d-ink); pointer-events: none; }
+.c2d-scale i { position: absolute; left: calc(50% + 9px); top: calc(var(--cap) / 2 + (var(--n) / 8) * (252px - var(--cap)) - 4px); font: 700 7px/8px var(--font-ui); font-style: normal; color: var(--c2d-ink); pointer-events: none; }
 .c2d-bcap {
-  position: absolute; left: calc(50% - 11px); width: 22px; height: var(--cap); top: calc(var(--t) * (164px - var(--cap)));
+  position: absolute; left: calc(50% - 11px); width: 22px; height: var(--cap); top: calc(var(--t) * (252px - var(--cap)));
   border-radius: 2px; pointer-events: none; transition: top .05s linear;
   background: linear-gradient(90deg, var(--cap-a), var(--cap-b) 42%, var(--cap-a));
   box-shadow: inset 0 1px #ffffff66, inset 0 -4px #00000060, 0 3px 4px #000c, 0 0 0 1px #000;
