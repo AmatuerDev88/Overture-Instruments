@@ -563,24 +563,6 @@ html[data-theme="light"] .home-coming-soon__subline { color: #56677a !important;
 }
  
 
-/* Light mode keeps the decorative signal systems vivid and clearly separated
-   from the pearl-grey surface. The filter changes contrast/saturation, not hue. */
-html[data-theme="light"] .hero-circuit {
-  filter: saturate(1.85) contrast(1.42);
-  opacity: .96 !important;
-}
-html[data-theme="light"] .circuit-lines path,
-html[data-theme="light"] .circuit-nodes circle,
-html[data-theme="light"] .circuit-pulses circle {
-  filter: saturate(1.8) contrast(1.25);
-}
-html[data-theme="light"] .feature-section--omni::before,
-html[data-theme="light"] .feature-section--omni::after,
-html[data-theme="light"] .feature-section--experiments::after,
-html[data-theme="light"] .feature-section--library::after {
-  filter: saturate(1.6) contrast(1.22);
-  opacity: .92 !important;
-}
 html[data-theme="light"] .experiments-showcase {
   border-color: rgba(22,119,71,.3) !important;
   background: linear-gradient(145deg,rgba(229,239,233,.98),rgba(211,229,221,.98)) !important;
@@ -809,28 +791,6 @@ html[data-theme="light"] .mission-heading h2 .resource-highlight__text {
   background-clip: text !important;
   -webkit-background-clip: text !important;
 }
-/* Decorative circuits and particles only: render as dark graphite in light
-   mode for contrast. Functional OMNI patch cables retain their semantic hues. */
-html[data-theme="light"] .hero-circuit .circuit-lines path {
-  stroke: rgba(35,43,53,.58) !important;
-  filter: none !important;
-}
-html[data-theme="light"] .hero-circuit .circuit-nodes circle {
-  fill: #333333 !important;
-  filter: drop-shadow(0 0 3px rgba(38,49,61,.4)) !important;
-}
-html[data-theme="light"] .hero-circuit .circuit-pulses circle {
-  stroke: #333333 !important;
-  filter: none !important;
-}
-html[data-theme="light"] .feature-section--omni::before,
-html[data-theme="light"] .feature-section--omni::after,
-html[data-theme="light"] .feature-section--library::after,
-html[data-theme="light"] .feature-section--experiments::after {
-  filter: grayscale(1) brightness(.52) contrast(1.25) !important;
-  opacity: .92 !important;
-}
-
 /* Homepage OMNI illustration wires and ports are decorative too; keep the
    real workspace's colour-coded patch cables untouched. */
 html[data-theme="light"] .omni-patch-wires .omni-patch-wire {
@@ -905,20 +865,6 @@ html[data-theme="light"] .launcher-coming-soon__signal::after {
   50% { opacity:1; box-shadow:0 0 12px rgba(38,49,61,.75),0 0 19px rgba(38,49,61,.34); }
 }
 
-
-/* About-page story circuits: graphite traces, nodes, and pulses in light mode. */
-html[data-theme="light"] .story-circuit__lines path {
-  stroke: #333333 !important;
-  filter: none !important;
-}
-html[data-theme="light"] .story-circuit__nodes circle {
-  fill: #333333 !important;
-  filter: drop-shadow(0 0 2px rgba(38,49,61,.25)) !important;
-}
-html[data-theme="light"] .story-circuit__pulses circle {
-  stroke: #333333 !important;
-  filter: none !important;
-}
 
 /* ============================================================
    SITEWIDE LIGHT-MODE OUTLINE FOR GLOWING / FLICKERING TEXT
