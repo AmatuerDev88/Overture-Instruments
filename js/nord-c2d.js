@@ -692,16 +692,19 @@ class NordC2D {
   _buildPedalKeyboard(parent) {
     const section = h('section', 'c2d-pedalrow', parent);
     const head = h('div', 'c2d-pedal-head', section);
-    h('b', '', head, 'PEDAL KEYS');
-    h('span', '', head, 'OPTIONAL PEDAL KEYBOARD \u2022 TOGGLE PEDAL ABOVE TO SHOW OR HIDE');
-    const notes = Array.from({ length: 13 }, (_, index) => noteName(36 + index));
+    h('b', '', head, 'PEDALBOARD');
+    h('span', '', head, '25 NOTES, C2 TO C4 \u2022 TOGGLE PEDAL ABOVE TO SHOW OR HIDE');
+    const notes = Array.from({ length: 25 }, (_, index) => noteName(36 + index));
     this.pedalKeyboard = new Keyboard({
       notes,
       onNoteOn: (note) => this.engine.noteOnPedal(note, ORGAN_VELOCITY),
       onNoteOff: (note) => this.engine.noteOffPedal(note),
     });
-    this.pedalKeyboard.el.setAttribute('aria-label', 'Pedal division keyboard, C2 to C3');
-    h('div', 'c2d-pedal-keys', section).appendChild(this.pedalKeyboard.el);
+    this.pedalKeyboard.el.setAttribute('aria-label', 'Pedalboard, 25 pedals, C2 to C4');
+    const board = h('div', 'c2d-pedal-keys', section);
+    h('div', 'c2d-pedal-rail', board);
+    board.appendChild(this.pedalKeyboard.el);
+    h('div', 'c2d-pedal-toe', board);
   }
 
   /* ================================================================ display ================================================================ */
