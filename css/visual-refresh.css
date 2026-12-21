@@ -604,3 +604,30 @@ html[data-theme="light"] .community-feature-region::before {
   .story-layout::before,
   .story-layout::after { animation: none !important; }
 }
+
+
+/* Keep page-level decorative fields subdued in both themes. These rules have
+   the same specificity as the legacy light-theme adjustments and load after
+   them, so the lighter backgrounds stay lighter rather than being boosted. */
+html[data-theme="light"] .feature-section--omni::before,
+html[data-theme="light"] .feature-section--omni::after,
+html[data-theme="light"] .feature-section--library::after,
+html[data-theme="light"] .feature-section--experiments::after,
+html[data-theme="light"] .feature-section--community::after {
+  opacity: .06 !important;
+  filter: none !important;
+}
+
+html[data-theme="light"] .feature-section::before {
+  opacity: .075 !important;
+  filter: none !important;
+}
+
+html[data-theme="light"] .hero-fish-scale-art {
+  opacity: .14 !important;
+}
+
+html[data-theme="light"] .story-layout::before,
+html[data-theme="light"] .story-layout::after {
+  opacity: .16 !important;
+}
