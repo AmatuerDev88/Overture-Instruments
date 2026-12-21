@@ -15,14 +15,6 @@
         <path d="M0 120 C0 86 36 60 80 60 C124 60 160 86 160 120 M-160 120 C-160 86 -124 60 -80 60 C-36 60 0 86 0 120"/>
       </g>
     </pattern>
-    <radialGradient id="fade" cx="50%" cy="50%" r="72%">
-      <stop offset="0" stop-color="#fff" stop-opacity=".92"/>
-      <stop offset=".7" stop-color="#fff" stop-opacity=".82"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    </radialGradient>
-    <mask id="edge-fade">
-      <rect width="1200" height="800" fill="url(#fade)"/>
-    </mask>
   </defs>
-  <rect width="1200" height="800" fill="url(#fish-scales)" mask="url(#edge-fade)"/>
+  <rect width="1200" height="800" fill="url(#fish-scales)"/>
 </svg>
