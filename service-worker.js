@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v195';
+const CACHE = 'overture-shell-v196';
 const APP_SHELL = [
   '/account',
   '/login',
@@ -35,7 +35,7 @@ const APP_SHELL = [
   '/',
   '/about',
   '/css/about.css',
-  '/css/visual-refresh.css?v=20261221-r2',
+  '/css/visual-refresh.css?v=20261221-r3',
   '/ui/Art/overture-fish-scales.svg',
   '/css/about.css?v=20261221-fish-scale-art-r1',
   '/css/site-theme.css?v=20261221-visual-refresh-r2',
@@ -208,7 +208,7 @@ const APP_SHELL = [
   '/js/shared/midiMap.js',
   '/js/shared/midiRecorder.js',
   '/js/shared/panel.js',
-  '/css/home.css?v=20261221-geometric-lockups-r1',
+  '/css/home.css?v=20261221-geometric-lockups-r2',
   '/js/home.js?v=20261221-no-rainbow-sequence',
   '/js/shared/contact.js?v=20261029-modalfix',
   '/css/library.css',
