@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v190';
+const CACHE = 'overture-shell-v191';
 const APP_SHELL = [
   '/account',
   '/login',
@@ -57,7 +57,7 @@ const APP_SHELL = [
   '/css/little-phatty.css?v=20261116-toolbar-offset-r1',
   '/css/midi-map.css?v=20261116-community-purple',
   '/css/power-screens.css?v=20261119-emulator-power-r3',
-  '/css/nord-c2d.css',
+  '/css/nord-c2d.css?v=20261220-faceplate-r1',
   '/css/oberheim-eight-voice.css',
   '/css/oberheim-eight-voice.css?v=20261104-ivory',
   '/css/omni.css',
@@ -148,7 +148,7 @@ const APP_SHELL = [
   '/js/engine/Noise.js',
   '/js/engine/NordC2DEngine.js',
   '/js/engine/NordC2DEngine.js?v=20261209-organ-stops-r1',
-  '/js/nord-c2d.js?v=20261209-organ-stops-r1',
+  '/js/nord-c2d.js?v=20261220-faceplate-r1',
   '/js/shared/instrumentPreview.js?v=20261209-organ-stops-r1',
   '/js/engine/Oscillator.js',
   '/js/engine/ParamRamp.js',

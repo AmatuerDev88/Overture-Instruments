@@ -57,7 +57,7 @@ A ten-voice polyphonic synthesizer emulation with a dual-oscillator architecture
 
 ### Nord C2D
 
-A dual-manual organ with two 37-key manuals and independent registrations. Four sound models cover tonewheel-style B3, VX-style and Farfisa-style combo organs, and a pipe-organ model. Controls include drawbars, percussion and vibrato, rotary-speaker-inspired modulation, pipe stops and couplers, tremulant, pedal-related settings, and registration controls. MIDI channel routing supports separate manual performance: channel 1 controls the upper/Swell manual, channel 2 the lower/Great manual, and channel 3 can play the lower manual when its split is enabled.
+A dual-manual organ with two 61-key waterfall manuals and independent registrations. The faceplate follows the hardware layout: Swell A/B, Pedal and Great A/B drawbar sets in Hammond colours, an amber two-line display, LED buttons for organ model, vibrato/chorus, rotor speaker and percussion, and bordeaux wooden cheeks. Four sound models cover tonewheel-style B3, VX-style and Farfisa-style combo organs, and a pipe-organ model. Controls include drawbars, percussion and vibrato, rotary-speaker-inspired modulation, pipe stops and couplers, tremulant, pedal-related settings, and registration controls. MIDI channel routing supports separate manual performance: channel 1 controls the upper/Swell manual, channel 2 the lower/Great manual, and channel 3 can play the lower manual when its split is enabled.
 
 ### Yamaha DX7
 

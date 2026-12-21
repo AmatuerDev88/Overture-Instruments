@@ -493,11 +493,11 @@ const EMULATOR_TOPBAR_INFO = {
     title: 'NORD C2D',
     detail: 'DUAL-MANUAL COMBO ORGAN',
     help: {
-      summary: 'The C2D has two independent 37-key manuals and four organ models: B3, VX, Farf and Pipe. You can play the manuals separately or configure the split and pedal controls.',
+      summary: 'The C2D has two independent 61-key manuals and four organ models: B3, Vox, Farfisa and Pipe. The drawbar field holds Swell A and B, Pedal, and Great A and B.',
       sections: [
         ['Play the manuals', 'Click either on-screen keyboard. On your computer, the upper manual uses Q 2 W 3 E R 5 T 6 Y 7 U I 9 O 0 P [ = ], while the lower manual uses Z S X D C V G B H N J M , L . ; /.'],
-        ['Choose an organ', 'Use ORGAN MODEL to switch between B3, VX, Farf and Pipe. The model panel changes to show the controls for that organ. Adjust drawbars or registers to change the tone.'],
-        ['Performance controls', 'ROTARY enables the rotary effect; choose its speed in ROTARY SPEED. REVERB and DRIVE add ambience and grit. TO GREAT, PEDAL and the split controls determine how the manuals and pedal part are routed.'],
+        ['Choose an organ', 'Use ORGAN MODEL to switch between B3, VOX, FARF and PIPE. The drawbars relabel for each model, and the Pipe model swaps them for stops and couplers. DRWB A and DRWB B beside each keyboard choose the sounding drawbar set.'],
+        ['Performance controls', 'VIB / CHORUS selects V1 to C3 and switches it on for the upper and lower manuals. ROTOR SPEAKER offers STOP, SLOW and FAST. PERCUSSION (B3, Swell B set) has ON, SOFT, FAST and THIRD. REVERB and OVERDRIVE have knobs and on/off buttons. PEDAL shows the pedal keys and TO GREAT plays the pedal drawbars from the lower manual.'],
         ['MIDI', 'Connect a controller to play notes. Sustain, expression, volume, program changes and the mod-wheel rotary switch are supported.']
       ]
     }
