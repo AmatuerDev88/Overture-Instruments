@@ -134,6 +134,8 @@ html[data-theme="light"] .feature-section--community::after { opacity: .06 !impo
   background-repeat: repeat;
   background-position: center;
   background-size: clamp(260px, 29vw, 430px) auto;
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,.24) 30%, #000 78%);
+  mask-image: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,.24) 30%, #000 78%);
   opacity: .28;
   filter: drop-shadow(0 0 7px rgba(125, 228, 255, .08));
   animation: overture-scales-breathe 10s ease-in-out infinite;
@@ -167,6 +169,7 @@ html[data-theme="light"] .feature-section--community::after { opacity: .06 !impo
   background-size: 190px 127px;
   opacity: .28;
   filter: drop-shadow(0 0 7px rgba(125, 228, 255, .08));
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
   animation: overture-scales-breathe 10s ease-in-out infinite;
 }
@@ -502,6 +505,8 @@ html[data-theme="light"] .feature-section--experiments .experiment-control {
 
 .community-feature-item__symbol--omni svg,
 .community-feature-item__symbol--presets svg { display: none !important; }
+
+.community-feature-item__symbol--share i { display: none !important; }
 
 .community-feature-item__symbol--omni::before,
 .community-feature-item__symbol--presets::before,
