@@ -13,6 +13,13 @@
   backdrop-filter: none !important;
 }
 
+#launcher-page .launcher-ambient,
+#launcher-page .launcher-noise {
+  display: none !important;
+  background: none !important;
+  animation: none !important;
+}
+
 html[data-theme="light"] #launcher-page {
   background: var(--bg) !important;
 }
@@ -24,6 +31,10 @@ html[data-theme="light"] #launcher-page {
 
 html.omni-launcher-mode body.omni-page {
   background: var(--bg) !important;
+}
+
+html.omni-launcher-mode body.omni-page .site-noise {
+  display: none !important;
 }
 
 html.omni-launcher-mode .omni-shell::before,
@@ -148,19 +159,27 @@ html[data-theme="light"] .feature-section--community::after { opacity: .06 !impo
 
 .story-layout {
   position: relative;
-  display: block !important;
+  display: grid !important;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 740px) minmax(120px, 1fr);
+  align-items: center;
+  gap: clamp(16px, 2vw, 28px);
   min-height: 0;
   padding-top: 52px;
 }
 
 .story-layout::before,
 .story-layout::after {
-  position: absolute;
-  top: 50%;
+  position: relative;
+  top: auto;
+  right: auto;
+  left: auto;
   z-index: 0;
   display: block;
-  width: clamp(150px, 18vw, 235px);
-  height: min(430px, 100%);
+  grid-row: 1;
+  width: 100%;
+  max-width: 200px;
+  height: clamp(280px, 32vw, 390px);
+  margin: auto;
   content: "";
   pointer-events: none;
   background-image: url("/ui/Art/overture-fish-scales.svg");
@@ -174,21 +193,14 @@ html[data-theme="light"] .feature-section--community::after { opacity: .06 !impo
   animation: overture-scales-breathe 10s ease-in-out infinite;
 }
 
-.story-layout::before {
-  left: 0;
-}
-
-.story-layout::after {
-  right: 0;
-  transform: translateY(-50%) scaleX(-1);
-}
-
-.story-layout::before { transform: translateY(-50%); }
+.story-layout::before { grid-column: 1; }
+.story-layout::after { grid-column: 3; transform: scaleX(-1); }
 
 .story-copy {
   position: relative;
   z-index: 1;
-  width: min(100%, 740px);
+  grid-column: 2;
+  width: 100%;
   margin-inline: auto;
   padding-top: 0;
 }
@@ -201,7 +213,7 @@ html[data-theme="light"] .hero-fish-scale-art {
 
 html[data-theme="light"] .story-layout::before,
 html[data-theme="light"] .story-layout::after {
-  opacity: .17;
+  opacity: .14;
   filter: saturate(.82);
   mix-blend-mode: multiply;
 }
@@ -584,19 +596,45 @@ html[data-theme="light"] .community-feature-region::before {
 .process-section { padding-top: clamp(42px, 6vw, 66px) !important; }
 .process-carousel { margin-top: 0 !important; }
 
-@media (max-width: 1100px) {
+@media (max-width: 1200px) {
+  .story-layout {
+    grid-template-columns: minmax(80px, 1fr) minmax(0, min(740px, 65vw)) minmax(80px, 1fr);
+    gap: 14px;
+  }
+
   .story-layout::before,
   .story-layout::after {
-    width: 145px;
-    opacity: .16;
+    max-width: 145px;
+    opacity: .22;
+  }
+}
+
+@media (max-width: 980px) {
+  .story-layout {
+    grid-template-columns: minmax(72px, 1fr) minmax(0, 1fr) minmax(72px, 1fr);
+  }
+
+  .story-layout::before,
+  .story-layout::after {
+    height: 280px;
+    max-width: 105px;
+    opacity: .17;
   }
 }
 
 @media (max-width: 760px) {
+  .story-layout {
+    display: block !important;
+    padding-top: 40px;
+  }
+
   .story-layout::before,
   .story-layout::after { display: none !important; }
-  .story-layout { padding-top: 40px; }
-  .story-copy { width: 100%; }
+
+  .story-copy {
+    grid-column: auto;
+    width: 100%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
