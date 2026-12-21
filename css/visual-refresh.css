@@ -566,15 +566,21 @@ html[data-theme="light"] .community-feature-item__symbol {
 html[data-theme="light"] .community-feature-item__copy b { color: #293848 !important; }
 html[data-theme="light"] .community-feature-item__copy small { color: #5c6b7d !important; }
 
-/* The full-width community region used to carry several layers of patterned
-   background behind the final banner. Keep a slight tonal transition only. */
+/* Preserve the Community section's contour field, but reduce its contrast
+   so it reads as a background rather than another layer of content. */
 .community-feature-region {
-  background: var(--bg) !important;
+  background:
+    radial-gradient(ellipse at 14% 18%, rgba(180,119,244,.045), transparent 38%),
+    radial-gradient(ellipse at 88% 65%, rgba(142,91,218,.035), transparent 42%),
+    var(--bg) !important;
 }
 
 .community-feature-region::before {
-  opacity: .08 !important;
-  background: radial-gradient(ellipse at 50% 45%, rgba(180, 119, 244, .045), transparent 68%) !important;
+  opacity: .55 !important;
+  background-image:
+    repeating-radial-gradient(ellipse 500px 330px at 14% 20%, transparent 0 25px, rgba(196,147,255,.065) 26px 27px, transparent 28px 43px),
+    repeating-radial-gradient(ellipse 430px 300px at 88% 52%, transparent 0 29px, rgba(180,119,244,.055) 30px 31px, transparent 32px 49px),
+    repeating-radial-gradient(ellipse 600px 380px at 44% 104%, transparent 0 35px, rgba(196,147,255,.04) 36px 37px, transparent 38px 56px);
 }
 
 .community-feature-region .home-coming-soon {
@@ -583,12 +589,23 @@ html[data-theme="light"] .community-feature-item__copy small { color: #5c6b7d !i
 }
 
 html[data-theme="light"] .community-feature-region {
-  background: var(--bg) !important;
+  background:
+    radial-gradient(ellipse at 14% 18%, rgba(116,59,184,.035), transparent 38%),
+    radial-gradient(ellipse at 88% 65%, rgba(116,59,184,.025), transparent 42%),
+    var(--bg) !important;
 }
 
 html[data-theme="light"] .community-feature-region::before {
-  opacity: .06 !important;
-  background: radial-gradient(ellipse at 50% 45%, rgba(116, 59, 184, .035), transparent 68%) !important;
+  opacity: .4 !important;
+  background-image:
+    repeating-radial-gradient(ellipse 500px 330px at 14% 20%, transparent 0 25px, rgba(105,48,170,.065) 26px 27px, transparent 28px 43px),
+    repeating-radial-gradient(ellipse 430px 300px at 88% 52%, transparent 0 29px, rgba(116,59,184,.05) 30px 31px, transparent 32px 49px),
+    repeating-radial-gradient(ellipse 600px 380px at 44% 104%, transparent 0 35px, rgba(105,48,170,.035) 36px 37px, transparent 38px 56px);
+}
+
+/* The source mark is white for dark surfaces; keep it graphite in light mode. */
+html[data-theme="light"] a.showcase-cta[href="/library"] .showcase-cta__icon img {
+  filter: brightness(0) !important;
 }
 
 /* About page: keep the gallery, remove the heading-only row and restore a
