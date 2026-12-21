@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v193';
+const CACHE = 'overture-shell-v194';
 const APP_SHELL = [
   '/account',
   '/login',
@@ -35,10 +35,14 @@ const APP_SHELL = [
   '/',
   '/about',
   '/css/about.css',
+  '/css/visual-refresh.css?v=20261221-r2',
+  '/ui/Art/overture-fish-scales.svg',
+  '/css/about.css?v=20261221-fish-scale-art-r1',
+  '/css/site-theme.css?v=20261221-visual-refresh-r2',
   '/css/brand.css',
   '/css/experiments.css',
   '/css/experiments.css?v=20261118-green-sliders-r1',
-  '/css/home.css?v=20261116-community-contours-r1',
+  '/css/home.css?v=20261221-geometric-lockups-r1',
   '/css/keyboard.css',
   '/css/hohner-d6.css?v=20261106-audio-r1',
   '/css/hardware-panel.css',
@@ -204,8 +208,8 @@ const APP_SHELL = [
   '/js/shared/midiMap.js',
   '/js/shared/midiRecorder.js',
   '/js/shared/panel.js',
-  '/css/home.css?v=20261117-omni-denser-lines-r1',
-  '/js/home.js?v=20261105-rainbow-window-hit',
+  '/css/home.css?v=20261221-geometric-lockups-r1',
+  '/js/home.js?v=20261221-no-rainbow-sequence',
   '/js/shared/contact.js?v=20261029-modalfix',
   '/css/library.css',
   '/css/panel.css?v=20261118-centered-r1',
