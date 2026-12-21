@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="/css/home.css?v=20261117-omni-denser-lines-r1">
   <link rel="stylesheet" href="/css/brand.css">
   <link rel="stylesheet" href="/css/site-footer.css">
-  <script src="/js/home.js?v=20261105-rainbow-window-hit" defer></script>
+  <script src="/js/home.js?v=20261221-no-rainbow-sequence" defer></script>
   <script src="/js/omni-launch.js?v=20261105-single-loader" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js" defer></script>
@@ -31,6 +31,7 @@
 <script src="/js/shared/pwa.js" defer></script>
   <script src="/js/shared/supabase-config.js"></script>
   <script type="module" src="/js/shared/account-shell.js?v=20261102-contributions-menu"></script>
+  <link rel="stylesheet" href="/css/visual-refresh.css?v=20261221-r1">
 </head>
 <body>
   <div class="site-noise" aria-hidden="true"></div>
@@ -59,41 +60,7 @@
   <main>
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-grid" aria-hidden="true"></div>
-      <svg class="hero-circuit" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs>
-          <linearGradient id="trace-gradient" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#ffad45" stop-opacity=".06" />
-            <stop offset=".52" stop-color="#ffbd67" stop-opacity=".8" />
-            <stop offset="1" stop-color="#6ee7d5" stop-opacity=".55" />
-          </linearGradient>
-          <radialGradient id="trace-core">
-            <stop offset="0" stop-color="#ffd38d" stop-opacity=".9" />
-            <stop offset="1" stop-color="#ff9f0a" stop-opacity="0" />
-          </radialGradient>
-        </defs>
-        <g class="circuit-lines" fill="none" stroke="url(#trace-gradient)" stroke-width="1.1">
-          <path d="M0 190 H150 L204 244 H350 L410 304 H487" />
-          <path d="M0 228 H130 L183 281 H305" />
-          <path d="M1440 175 H1287 L1226 236 H1101 L1047 290 H975" />
-          <path d="M1440 222 H1320 L1269 273 H1168" />
-          <path d="M90 760 V630 L155 565 V492 L224 423 H322" />
-          <path d="M1350 760 V646 L1281 577 V500 L1212 431 H1114" />
-          <path d="M250 0 V83 L299 132 V186" />
-          <path d="M1190 0 V95 L1145 140 V190" />
-          <path d="M0 510 H108 L151 467 H220" />
-          <path d="M1440 512 H1336 L1287 463 H1224" />
-        </g>
-        <g class="circuit-nodes">
-          <circle cx="150" cy="190" r="4" data-rainbow-step="1"/><circle cx="350" cy="244" r="3" data-rainbow-step="3"/><circle cx="487" cy="304" r="3" data-rainbow-step="4"/>
-          <circle cx="1287" cy="175" r="4"/><circle cx="1101" cy="236" r="3"/><circle cx="975" cy="290" r="3"/>
-          <circle cx="155" cy="565" r="4"/><circle cx="322" cy="423" r="3"/><circle cx="1281" cy="577" r="4"/>
-          <circle cx="1114" cy="431" r="3"/><circle cx="250" cy="132" r="3" data-rainbow-step="2"/><circle cx="1145" cy="140" r="3"/>
-          <circle cx="108" cy="510" r="3"/><circle cx="1336" cy="512" r="3"/>
-        </g>
-        <g class="circuit-pulses" fill="none" stroke-width="1.2">
-          <circle cx="350" cy="244" r="11"/><circle cx="1101" cy="236" r="11"/><circle cx="155" cy="565" r="11"/><circle cx="1281" cy="577" r="11"/>
-        </g>
-      </svg>
+      <div class="hero-fish-scale-art" aria-hidden="true"></div>
 
       <div class="hero-content">
         <div class="hero-kicker reveal"><span class="live-signal" aria-hidden="true"><i></i></span><span>MICHAEL CARPIANO</span><span class="kicker-index">PRESENTS</span></div>
@@ -252,13 +219,13 @@
       <!-- Note events: keyboard to oscillator -->
       <path
         class="omni-patch-wire omni-patch-wire--notes"
-        d="M144 128 C149 108 151 76 156 52"
+        d="M144 128 H150 V52 H156"
       />
 
       <!-- Note events: keyboard to envelope -->
       <path
         class="omni-patch-wire omni-patch-wire--notes"
-        d="M144 128 C148 145 151 166 156 183"
+        d="M144 128 H150 V183 H156"
       />
 
       <!-- Audio: oscillator to filter -->
@@ -276,7 +243,7 @@
       <!-- Control voltage: envelope to filter -->
       <path
         class="omni-patch-wire omni-patch-wire--control"
-        d="M288 212 C296 190 293 91 300 64"
+        d="M288 212 H294 V64 H300"
       />
     </svg>
 
