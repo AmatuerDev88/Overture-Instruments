@@ -1,0 +1,601 @@
+/*
+ * Overture visual refresh — page-level pattern removal and simpler homepage
+ * showcase artwork. Loaded only on the home, About, Library, Community,
+ * OMNI launcher, and Experiments landing pages.
+ *
+ * Functional diagram grids and keyboard geometry are deliberately retained.
+ */
+
+/* Remove page-wide patterned backgrounds from the public landing pages. */
+#launcher-page {
+  background: var(--bg) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html[data-theme="light"] #launcher-page {
+  background: var(--bg) !important;
+}
+
+#launcher-page .launcher-coming-soon::before {
+  display: none !important;
+  background: none !important;
+}
+
+html.omni-launcher-mode body.omni-page {
+  background: var(--bg) !important;
+}
+
+html.omni-launcher-mode .omni-shell::before,
+html.omni-launcher-mode .omni-shell::after,
+html.omni-launcher-mode .omni-wordmark-hero::before,
+html.omni-launcher-mode .omni-wordmark-hero::after,
+html.omni-launcher-mode .omni-launcher::before,
+html.omni-launcher-mode .omni-launcher::after {
+  display: none !important;
+  background: none !important;
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+html.omni-launcher-mode .omni-wordmark-hero {
+  background: var(--oi-panel-background, #151c26) !important;
+  box-shadow: none !important;
+}
+
+html.omni-launcher-mode .omni-patch-tile__preview {
+  background: var(--oi-panel-background-soft, #121923) !important;
+}
+
+html[data-theme="light"].omni-launcher-mode body.omni-page,
+html[data-theme="light"].omni-launcher-mode .omni-launcher {
+  background: var(--bg) !important;
+}
+
+body:has(.community-shell) {
+  background: var(--bg) !important;
+}
+
+.community-shell::before {
+  display: none !important;
+  background: none !important;
+}
+
+body:has(.community-shell) .site-noise {
+  display: none !important;
+}
+
+html[data-theme="light"] body:has(.community-shell) {
+  background: var(--bg) !important;
+}
+
+html[data-theme="light"] .community-shell::before {
+  display: none !important;
+}
+
+body:has(.ex-page--site) {
+  background: var(--bg) !important;
+}
+
+.ex-page--site::before,
+.ex-page--site::after {
+  display: none !important;
+  background: none !important;
+  animation: none !important;
+}
+
+.ex-page--site .ex-card::before {
+  display: none !important;
+  background: none !important;
+}
+
+html[data-theme="light"] body:has(.ex-page--site) {
+  background: var(--bg) !important;
+}
+
+/* Homepage background art: keep the structure, but let it sit well behind
+   the content instead of reading as a second interface layer. */
+.hero-grid { opacity: .075 !important; }
+.site-noise { opacity: .035 !important; }
+
+.feature-section::before { opacity: .13 !important; }
+.home-signal-field,
+.home-signal-field--library { opacity: .14 !important; }
+
+.feature-section::after { opacity: .12 !important; }
+.feature-section--library::after { opacity: .11 !important; }
+.feature-section--omni::before { opacity: .11 !important; }
+.feature-section--omni::after { opacity: .075 !important; }
+.feature-section--experiments::after { opacity: .11 !important; }
+.feature-section--community::after { opacity: .10 !important; }
+
+.community-feature-region::before { opacity: .12 !important; }
+html[data-theme="light"] .community-feature-region::before { opacity: .09 !important; }
+
+html[data-theme="light"] .hero-grid { opacity: .045 !important; }
+html[data-theme="light"] .site-noise { opacity: .018 !important; }
+html[data-theme="light"] .feature-section::before { opacity: .075 !important; }
+html[data-theme="light"] .home-signal-field,
+html[data-theme="light"] .home-signal-field--library { opacity: .07 !important; }
+html[data-theme="light"] .feature-section::after { opacity: .065 !important; }
+html[data-theme="light"] .feature-section--library::after,
+html[data-theme="light"] .feature-section--omni::after,
+html[data-theme="light"] .feature-section--experiments::after,
+html[data-theme="light"] .feature-section--community::after { opacity: .06 !important; }
+
+/* Homepage and About use the same quiet fish-scale artwork instead of circuit
+   traces. The SVG itself carries all four Overture accent colours. */
+.hero-fish-scale-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("/ui/Art/overture-fish-scales.svg");
+  background-repeat: repeat;
+  background-position: center;
+  background-size: clamp(260px, 29vw, 430px) auto;
+  opacity: .28;
+  filter: drop-shadow(0 0 7px rgba(125, 228, 255, .08));
+  animation: overture-scales-breathe 10s ease-in-out infinite;
+}
+
+@keyframes overture-scales-breathe {
+  0%, 100% { opacity: .22; }
+  50% { opacity: .31; }
+}
+
+.story-layout {
+  position: relative;
+  display: block !important;
+  min-height: 0;
+  padding-top: 52px;
+}
+
+.story-layout::before,
+.story-layout::after {
+  position: absolute;
+  top: 50%;
+  z-index: 0;
+  display: block;
+  width: clamp(150px, 18vw, 235px);
+  height: min(430px, 100%);
+  content: "";
+  pointer-events: none;
+  background-image: url("/ui/Art/overture-fish-scales.svg");
+  background-repeat: repeat;
+  background-position: center;
+  background-size: 190px 127px;
+  opacity: .28;
+  filter: drop-shadow(0 0 7px rgba(125, 228, 255, .08));
+  mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  animation: overture-scales-breathe 10s ease-in-out infinite;
+}
+
+.story-layout::before {
+  left: 0;
+}
+
+.story-layout::after {
+  right: 0;
+  transform: translateY(-50%) scaleX(-1);
+}
+
+.story-layout::before { transform: translateY(-50%); }
+
+.story-copy {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 740px);
+  margin-inline: auto;
+  padding-top: 0;
+}
+
+html[data-theme="light"] .hero-fish-scale-art {
+  opacity: .16;
+  filter: saturate(.82);
+  mix-blend-mode: multiply;
+}
+
+html[data-theme="light"] .story-layout::before,
+html[data-theme="light"] .story-layout::after {
+  opacity: .17;
+  filter: saturate(.82);
+  mix-blend-mode: multiply;
+}
+
+/* Library showcase: make the instrument stack read as a simple arrangement
+   of rectangular panels. The correctly aligned two-octave keyboard below is
+   intentionally untouched. */
+.library-showcase {
+  border-radius: 9px !important;
+  border-color: rgba(224, 233, 246, .14) !important;
+  background: #111923 !important;
+  box-shadow: none !important;
+  transform-style: flat !important;
+}
+
+.library-showcase::before {
+  opacity: .16 !important;
+  background: radial-gradient(circle at 55% 46%, rgba(255, 171, 69, .10), transparent 48%) !important;
+}
+
+.library-showcase:hover {
+  border-color: rgba(255, 183, 94, .28) !important;
+  box-shadow: none !important;
+}
+
+.instrument-stack { perspective: none !important; }
+.stack-orbit,
+.floating-readout,
+.showcase-crosshair { display: none !important; }
+
+.stack-card {
+  width: min(72%, 360px) !important;
+  height: 154px !important;
+  padding: 13px 15px !important;
+  border-radius: 3px !important;
+  box-shadow: none !important;
+  transform-style: flat !important;
+  transition: none !important;
+}
+
+.stack-card--back {
+  top: 68px !important;
+  left: 13% !important;
+  opacity: .38 !important;
+  transform: none !important;
+  background: #382c23 !important;
+}
+
+.stack-card--mid {
+  top: 88px !important;
+  left: 21% !important;
+  opacity: .65 !important;
+  transform: none !important;
+  background: #303c48 !important;
+}
+
+.stack-card--front {
+  top: 108px !important;
+  left: 50% !important;
+  opacity: 1 !important;
+  transform: translateX(-50%) !important;
+  background: #1c2733 !important;
+}
+
+.library-showcase:hover .stack-card--front {
+  transform: translateX(-50%) !important;
+}
+
+.stack-card__lines {
+  width: 64%;
+  height: 3px !important;
+  margin-top: 13px !important;
+  background: rgba(226, 234, 243, .32) !important;
+  mask-image: none !important;
+}
+
+.stack-card__display {
+  border-radius: 1px !important;
+  box-shadow: none !important;
+}
+
+.stack-card--mid .stack-card__display { box-shadow: none !important; }
+.stack-meter i {
+  border-radius: 1px !important;
+  box-shadow: none !important;
+}
+
+.showcase-wave i {
+  width: 3px !important;
+  border-radius: 0 !important;
+  animation: none !important;
+  opacity: .72;
+}
+
+.showcase-cta {
+  border-radius: 5px !important;
+  box-shadow: none !important;
+  background: rgba(255, 183, 94, .055) !important;
+}
+
+.showcase-cta:hover {
+  transform: none !important;
+  border-color: rgba(255, 183, 94, .55) !important;
+  box-shadow: none !important;
+  background: rgba(255, 183, 94, .09) !important;
+}
+
+/* OMNI homepage patch illustration: square modules, solid connections and
+   a quiet canvas. Keep the keyboard and its correctly placed black keys. */
+.omni-showcase.omni-patch-showcase {
+  border-radius: 9px !important;
+  border-color: rgba(125, 228, 255, .20) !important;
+  background: #101a24 !important;
+  box-shadow: none !important;
+  transform-style: flat !important;
+}
+
+.omni-showcase.omni-patch-showcase:hover {
+  border-color: rgba(125, 228, 255, .36) !important;
+  box-shadow: none !important;
+}
+
+.omni-patch-signal { display: none !important; }
+
+.omni-patch-canvas {
+  border-radius: 4px !important;
+  background-color: #0c151d !important;
+  background-image:
+    linear-gradient(rgba(125, 228, 255, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 228, 255, .035) 1px, transparent 1px) !important;
+  box-shadow: none !important;
+}
+
+.omni-patch-wire {
+  stroke-dasharray: none !important;
+  animation: none !important;
+  filter: none !important;
+}
+
+.omni-patch-node {
+  border-radius: 3px !important;
+  background: #1a2733 !important;
+  box-shadow: none !important;
+  transition: border-color .16s ease !important;
+}
+
+.omni-patch-node:hover {
+  border-color: rgba(125, 228, 255, .42) !important;
+  box-shadow: none !important;
+}
+
+.omni-patch-node__graphic path,
+.omni-patch-node__graphic circle { filter: none !important; }
+
+.omni-patch-controls .omni-patch-control {
+  border-radius: 3px !important;
+  background: #121e29 !important;
+  box-shadow: none !important;
+}
+
+.omni-patch-footer { border-top-color: rgba(224, 233, 246, .11) !important; }
+
+html[data-theme="light"] .omni-showcase.omni-patch-showcase {
+  border-color: rgba(43, 59, 78, .18) !important;
+  background: #f3f6f9 !important;
+}
+
+html[data-theme="light"] .omni-patch-canvas {
+  border-color: rgba(43, 59, 78, .17) !important;
+  background-color: #e9eff4 !important;
+  background-image:
+    linear-gradient(rgba(43, 59, 78, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(43, 59, 78, .045) 1px, transparent 1px) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="light"] .omni-patch-node {
+  border-color: rgba(43, 59, 78, .22) !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="light"] .omni-patch-node__title { color: #263443 !important; }
+html[data-theme="light"] .omni-patch-control > span { color: #647487 !important; }
+html[data-theme="light"] .omni-patch-control > b { color: #253648 !important; }
+
+html[data-theme="light"] .omni-patch-controls .omni-patch-control {
+  border-color: rgba(43, 59, 78, .16) !important;
+  background: #fff !important;
+}
+
+/* Experiments preview: the oscilloscope grid is part of the instrument
+   illustration, but the surrounding glow and travelling scan beam are not. */
+.feature-section--experiments .experiments-showcase {
+  border-radius: 8px !important;
+  border-color: rgba(130, 230, 168, .24) !important;
+  background: #101a19 !important;
+  box-shadow: none !important;
+  transform-style: flat !important;
+}
+
+.feature-section--experiments .experiments-showcase::before,
+.feature-section--experiments .experiments-showcase::after {
+  display: none !important;
+}
+
+.feature-section--experiments .experiments-showcase:hover {
+  border-color: rgba(130, 230, 168, .42) !important;
+  box-shadow: none !important;
+}
+
+.feature-section--experiments .experiments-panel-head {
+  background: transparent !important;
+}
+
+.feature-section--experiments .experiments-panel-monogram,
+.feature-section--experiments .experiments-panel-state,
+.feature-section--experiments .experiment-control {
+  border-radius: 3px !important;
+  box-shadow: none !important;
+}
+
+.feature-section--experiments .experiments-panel-state i {
+  animation: none !important;
+  box-shadow: none !important;
+}
+
+.feature-section--experiments .scope-grid {
+  border-radius: 3px !important;
+  box-shadow: none !important;
+  background-color: #091311 !important;
+}
+
+.feature-section--experiments .scope-scanline { display: none !important; }
+
+.feature-section--experiments .experiment-control {
+  background: #121d1a !important;
+}
+
+html[data-theme="light"] .feature-section--experiments .experiments-showcase {
+  border-color: rgba(22, 119, 71, .22) !important;
+  background: #f2f7f4 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="light"] .feature-section--experiments .scope-grid {
+  border-color: rgba(22, 119, 71, .18) !important;
+  background-color: #eaf2ed !important;
+}
+
+html[data-theme="light"] .feature-section--experiments .experiment-control {
+  border-color: rgba(43, 59, 78, .13) !important;
+  background: #fff !important;
+}
+
+/* Community homepage lockup: keep the patch/preset rows, lose the layered
+   glows, rings, diagonal texture and oversized embossed treatment. */
+.community-feature-showcase {
+  border-radius: 8px !important;
+  border-color: rgba(196, 147, 255, .24) !important;
+  background: #171522 !important;
+  box-shadow: none !important;
+  transform-style: flat !important;
+}
+
+.community-feature-showcase::before,
+.community-feature-showcase::after,
+.community-feature-content::before,
+.community-feature-content::after {
+  display: none !important;
+  background: none !important;
+}
+
+.community-feature-showcase:hover {
+  border-color: rgba(196, 147, 255, .44) !important;
+  box-shadow: none !important;
+}
+
+.community-feature-head,
+.community-feature-footer {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.community-feature-item {
+  border-radius: 3px !important;
+  background: #1c1a29 !important;
+  box-shadow: none !important;
+}
+
+.community-feature-item--share {
+  border-color: rgba(196, 147, 255, .28) !important;
+  background: #211d31 !important;
+}
+
+.community-feature-item__symbol {
+  border-radius: 3px !important;
+  background: rgba(196, 147, 255, .075) !important;
+  box-shadow: none !important;
+}
+
+.community-feature-item__symbol--omni svg,
+.community-feature-item__symbol--presets svg { display: none !important; }
+
+.community-feature-item__symbol--omni::before,
+.community-feature-item__symbol--presets::before,
+.community-feature-item__symbol--share::before {
+  display: block;
+  width: 13px;
+  height: 13px;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+  content: "";
+}
+
+.community-feature-state,
+.community-feature-mark {
+  border-radius: 3px !important;
+  box-shadow: none !important;
+}
+
+.community-feature-state i {
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+html[data-theme="light"] .community-feature-showcase {
+  border-color: rgba(116, 59, 184, .22) !important;
+  background: #f7f5fa !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="light"] .community-feature-item {
+  border-color: rgba(43, 59, 78, .14) !important;
+  background: #fff !important;
+}
+
+html[data-theme="light"] .community-feature-item--share {
+  border-color: rgba(116, 59, 184, .24) !important;
+  background: #f2edf8 !important;
+}
+
+html[data-theme="light"] .community-feature-item__symbol {
+  border-color: rgba(116, 59, 184, .2) !important;
+  background: rgba(116, 59, 184, .055) !important;
+}
+
+html[data-theme="light"] .community-feature-item__copy b { color: #293848 !important; }
+html[data-theme="light"] .community-feature-item__copy small { color: #5c6b7d !important; }
+
+/* The full-width community region used to carry several layers of patterned
+   background behind the final banner. Keep a slight tonal transition only. */
+.community-feature-region {
+  background: var(--bg) !important;
+}
+
+.community-feature-region::before {
+  opacity: .08 !important;
+  background: radial-gradient(ellipse at 50% 45%, rgba(180, 119, 244, .045), transparent 68%) !important;
+}
+
+.community-feature-region .home-coming-soon {
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="light"] .community-feature-region {
+  background: var(--bg) !important;
+}
+
+html[data-theme="light"] .community-feature-region::before {
+  opacity: .06 !important;
+  background: radial-gradient(ellipse at 50% 45%, rgba(116, 59, 184, .035), transparent 68%) !important;
+}
+
+/* About page: keep the gallery, remove the heading-only row and restore a
+   balanced top margin now that it no longer precedes the carousel. */
+.process-section { padding-top: clamp(42px, 6vw, 66px) !important; }
+.process-carousel { margin-top: 0 !important; }
+
+@media (max-width: 1100px) {
+  .story-layout::before,
+  .story-layout::after {
+    width: 145px;
+    opacity: .16;
+  }
+}
+
+@media (max-width: 760px) {
+  .story-layout::before,
+  .story-layout::after { display: none !important; }
+  .story-layout { padding-top: 40px; }
+  .story-copy { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-fish-scale-art,
+  .story-layout::before,
+  .story-layout::after { animation: none !important; }
+}
