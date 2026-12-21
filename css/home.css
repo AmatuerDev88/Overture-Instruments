@@ -437,7 +437,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-
   .menu-toggle { display: flex; width: 38px; height: 38px; flex: 0 0 auto; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid var(--line); border-radius: 9px; color: white; background: rgba(255,255,255,.025); cursor: pointer; }
   .menu-toggle span { display: block; width: 14px; height: 1px; background: #dbe1eb; transition: transform .2s ease; }.menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(3px) rotate(45deg); }.menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-3px) rotate(-45deg); }
   .hero { min-height: 800px; min-height: max(720px, 100svh); padding: 95px 20px 74px; }
-  .hero-circuit { width: 160%; max-width: none; left: -30%; opacity: .7; }
   .hero-mark-wrap { width: clamp(175px, 39vw, 240px); }
   .hero-title { max-width: 600px; margin-inline: auto; font-size: clamp(35px, 8vw, 54px); }
   .hero-copy { max-width: 400px; }
