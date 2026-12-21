@@ -82,56 +82,6 @@
 
   window.addEventListener('hashchange', () => scrollToHash(true));
 
-  // Four-node homepage easter egg. Listen at window level so transparent
-  // hero content and the fixed site header cannot block a node interaction.
-  // Hit-testing uses screen pixels around the original SVG node centres; it
-  // never changes the visible circles or their styling.
-  const heroCircuit = document.querySelector('.hero-circuit');
-  const heroSection = heroCircuit?.closest('.hero');
-  if (heroCircuit && heroSection) {
-    const sequence = [1, 2, 3, 4];
-    const nodes = Array.from(
-      heroCircuit.querySelectorAll('.circuit-nodes circle[data-rainbow-step]')
-    );
-    let progress = 0;
-
-    window.addEventListener('click', (event) => {
-      const heroBounds = heroSection.getBoundingClientRect();
-      if (
-        event.clientX < heroBounds.left || event.clientX > heroBounds.right ||
-        event.clientY < heroBounds.top || event.clientY > heroBounds.bottom
-      ) return;
-
-      const screenMatrix = heroCircuit.getScreenCTM();
-      if (!screenMatrix) return;
-
-      const hitNode = nodes.find((node) => {
-        const center = heroCircuit.createSVGPoint();
-        center.x = Number(node.getAttribute('cx'));
-        center.y = Number(node.getAttribute('cy'));
-        const screenCenter = center.matrixTransform(screenMatrix);
-        return Math.hypot(
-          event.clientX - screenCenter.x,
-          event.clientY - screenCenter.y
-        ) <= 9;
-      });
-
-      if (!hitNode) return;
-
-      const step = Number(hitNode.getAttribute('data-rainbow-step'));
-      if (step === sequence[progress]) {
-        progress += 1;
-      } else {
-        progress = step === sequence[0] ? 1 : 0;
-      }
-
-      if (progress === sequence.length) {
-        heroSection.classList.toggle('hero-rainbow-mode');
-        progress = 0;
-      }
-    }, true);
-  }
-
   // Hero responds gently to pointer movement without shifting page layout.
   const hero = document.querySelector('.hero');
   const heroMark = document.querySelector('.hero-mark-wrap');
