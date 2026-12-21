@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v194';
+const CACHE = 'overture-shell-v195';
 const APP_SHELL = [
   '/account',
   '/login',
@@ -42,7 +42,7 @@ const APP_SHELL = [
   '/css/brand.css',
   '/css/experiments.css',
   '/css/experiments.css?v=20261118-green-sliders-r1',
-  '/css/home.css?v=20261221-geometric-lockups-r1',
+  '/css/home.css?v=20261221-geometric-lockups-r2',
   '/css/keyboard.css',
   '/css/hohner-d6.css?v=20261106-audio-r1',
   '/css/hardware-panel.css',
