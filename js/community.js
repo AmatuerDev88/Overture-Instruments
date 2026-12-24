@@ -40,6 +40,30 @@ function message(id, text, error = false) {
   node.classList.toggle('is-error', error);
 }
 
+
+function showCommunityRecorderFallback(url, token) {
+  const node = byId('community-publish-status');
+  if (!node) return;
+  node.replaceChildren(document.createTextNode('Your browser did not open the instrument automatically. '));
+  const link = document.createElement('a');
+  link.className = 'community-recorder-fallback';
+  link.href = url.href;
+  link.target = '_blank';
+  link.rel = 'opener';
+  link.textContent = 'Open instrument recorder';
+  link.setAttribute('aria-label', 'Open the instrument in a new tab to record its audio preview');
+  link.addEventListener('click', () => {
+    link.textContent = 'Opening instrument…';
+    window.setTimeout(() => {
+      if (state.previewRecorderToken !== token || state.previewRecorderWindow) return;
+      try { sessionStorage.removeItem(COMMUNITY_INSTRUMENT_IMPORT_KEY); } catch { /* storage may be unavailable */ }
+      if (node.isConnected) node.textContent = 'The instrument tab should be open. Record your take there, then return here.';
+    }, 1500);
+  }, { once: true });
+  node.append(link);
+  node.classList.remove('is-error');
+}
+
 function syncAudioConfirmationRequirement() {
   const audioInput = byId('community-audio-file');
   const checkbox = byId('community-content-confirmation');
@@ -238,7 +262,7 @@ function renderRecordedPreview(file) {
 }
 
 function receiveCommunityPreviewRecording(event) {
-  if (event.origin !== window.location.origin || event.source !== state.previewRecorderWindow) return;
+  if (event.origin !== window.location.origin || (state.previewRecorderWindow && event.source !== state.previewRecorderWindow)) return;
   const payload = event.data;
   if (!payload || payload.type !== 'overture-community-preview-recorded'
     || payload.token !== state.previewRecorderToken
@@ -289,14 +313,26 @@ function openCommunityInstrumentRecorder() {
   state.previewRecorderToken = token;
   const url = new URL(instrument.route, window.location.origin);
   url.searchParams.set('communityPreviewRecording', token);
-  const recorderWindow = window.open(url.href, '_blank');
+
+  // Reserve the tab synchronously in the click handler. Navigating a reserved
+  // blank tab avoids browsers treating the instrument route as a blocked popup.
+  let recorderWindow = null;
+  try { recorderWindow = window.open('about:blank', '_blank'); } catch { /* use the direct-link fallback below */ }
   if (!recorderWindow) {
-    sessionStorage.removeItem(COMMUNITY_INSTRUMENT_IMPORT_KEY);
-    state.previewRecorderToken = null;
-    message('community-publish-status', 'Your browser blocked the new instrument tab. Allow pop-ups for Overture and try again.', true);
+    state.previewRecorderWindow = null;
+    showCommunityRecorderFallback(url, token);
     return;
   }
+
   state.previewRecorderWindow = recorderWindow;
+  try {
+    recorderWindow.location.replace(url.href);
+  } catch {
+    try { recorderWindow.close(); } catch { /* the tab may already be closed */ }
+    state.previewRecorderWindow = null;
+    showCommunityRecorderFallback(url, token);
+    return;
+  }
   message('community-publish-status', 'The instrument opened in a new tab with this patch loaded. Power it on, record while you play, then return here to review the take.');
 }
 
