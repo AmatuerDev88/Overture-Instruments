@@ -1188,6 +1188,28 @@ test('Community defers OMNI and instrument audio engines, and loads contact vend
 });
 
 
+
+test('Community preview recording opens from the click gesture and has a direct-link fallback', async () => {
+  const [page, app, worker, styles] = await Promise.all([
+    readFile(new URL('../community.html', import.meta.url), 'utf8'),
+    readFile(new URL('../js/community.js', import.meta.url), 'utf8'),
+    readFile(new URL('../service-worker.js', import.meta.url), 'utf8'),
+    readFile(new URL('../css/community.css', import.meta.url), 'utf8'),
+  ]);
+  const recorder = app.slice(app.indexOf('function openCommunityInstrumentRecorder'), app.indexOf('function syncContentType'));
+  assert.match(recorder, /window\.open\('about:blank', '_blank'\)/);
+  assert.match(recorder, /recorderWindow\.location\.replace\(url\.href\)/);
+  assert.match(recorder, /showCommunityRecorderFallback\(url, token\)/);
+  assert.match(app, /state\.previewRecorderWindow && event\.source !== state\.previewRecorderWindow/);
+  assert.match(app, /link\.rel = 'opener'/);
+  assert.match(page, /community\.js\?v=20261224-recorder-popup-r1/);
+  assert.match(page, /community\.css\?v=20261224-recorder-fallback-r1/);
+  assert.match(worker, /overture-shell-v194/);
+  assert.match(worker, /community\.js\?v=20261224-recorder-popup-r1/);
+  assert.match(worker, /community\.css\?v=20261224-recorder-fallback-r1/);
+  assert.match(styles, /\.community-recorder-fallback/);
+});
+
 test('Community waits for lazy OMNI validation when restoring a shared draft', async () => {
   const app = await readFile(new URL('../js/community.js', import.meta.url), 'utf8');
   assert.match(app, /async function readDraft\(\)/);
