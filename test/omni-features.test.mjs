@@ -190,8 +190,8 @@ test('community publish login link honours Supabase hidden state in every respon
     readFile(new URL('../service-worker.js', import.meta.url), 'utf8'),
   ]);
   assert.match(css, /#community-account-link\[hidden\][\s\S]*display:none !important/);
-  assert.match(page, /community\.css\?v=20261117-community-signal-r1/);
-  assert.match(worker, /community\.css\?v=20261117-community-signal-r1/);
+  assert.match(page, /community\.css\?v=20261224-recorder-fallback-r1/);
+  assert.match(worker, /community\.css\?v=20261224-recorder-fallback-r1/);
 });
 
 test('light-mode accent effects retain the original luminous brand colours', async () => {
