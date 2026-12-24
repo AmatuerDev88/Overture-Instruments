@@ -1199,3 +1199,17 @@ html[data-theme="light"] .community-shell::before {
     font-size: clamp(155px, 55vw, 210px);
   }
 }
+
+
+/* Direct-link fallback when the browser will not open the recorder tab automatically. */
+#community-publish-status .community-recorder-fallback {
+  display: inline-block;
+  margin-left: 5px;
+  color: var(--cyan);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html[data-theme="light"] #community-publish-status .community-recorder-fallback {
+  color: #087f9f;
+}
