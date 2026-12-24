@@ -1164,10 +1164,10 @@ test('Community feed defers patch JSON and avoids continuous full-page gradient 
   assert.match(app, /renderedCards: new Map\(\)/);
   assert.doesNotMatch(styles, /animation:\s*community-signal-drift/);
   assert.doesNotMatch(styles, /@keyframes community-signal-drift/);
-  assert.match(page, /community\.css\?v=20261124-community-performance-r1/);
-  assert.match(page, /community\.js\?v=20261124-lazy-patches-r1/);
-  assert.match(worker, /community\.css\?v=20261124-community-performance-r1/);
-  assert.match(worker, /community\.js\?v=20261124-lazy-patches-r1/);
+  assert.match(page, /community\.css\?v=20261224-recorder-fallback-r1/);
+  assert.match(page, /community\.js\?v=20261224-recorder-popup-r1/);
+  assert.match(worker, /community\.css\?v=20261224-recorder-fallback-r1/);
+  assert.match(worker, /community\.js\?v=20261224-recorder-popup-r1/);
 });
 
 
@@ -1184,7 +1184,7 @@ test('Community defers OMNI and instrument audio engines, and loads contact vend
   assert.doesNotMatch(page, /cdn\.jsdelivr\.net\/npm\/\@emailjs\/browser/);
   assert.doesNotMatch(page, /cdn\.jsdelivr\.net\/npm\/dompurify/);
   assert.match(contact, /Load a browser library only when it is actually needed/);
-  assert.match(page, /community\.js\?v=20261124-lazy-patches-r3/);
+  assert.match(page, /community\.js\?v=20261224-recorder-popup-r1/);
 });
 
 
