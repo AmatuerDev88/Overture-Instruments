@@ -894,7 +894,7 @@ test('Community supports short direct instrument-output preview recordings', asy
   assert.match(page, /community-record-preview/);
   assert.match(page, /community-recorded-preview/);
   assert.match(worker, /overture-shell-v\d+/);
-  assert.match(worker, /20261113-recorded-preview-r1/);
+  assert.match(worker, /20261224-recorder-popup-r1/);
   assert.equal(emulators.every((source) => source.includes('getAudioOutput:')), true,
     'all 14 emulator pages must expose their final output node to the recorder');
 });
@@ -1248,5 +1248,5 @@ test('Sequential Pro 3 modulation matrix matches the faceplate and remains respo
   const asset = '/css/sequential-pro-3.css?v=20261216-pro3-mod-matrix-r1';
   assert.ok(page.includes(asset));
   assert.ok(worker.includes(asset));
-  assert.match(worker, /overture-shell-v193/);
+  assert.match(worker, /overture-shell-v194/);
 });
