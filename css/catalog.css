@@ -96,6 +96,17 @@ html[data-theme="light"] .manufacturer img { filter:brightness(0); opacity:.86; 
 
 @layer chrome {
   #launcher-page { background:var(--ground) !important; }
+  #launcher-page .catalog-select, #launcher-page .catalog-actions .details { background:none !important; color:var(--paper) !important; }
+  #launcher-page .catalog-actions .details {
+    padding:9px 14px !important;
+    margin-left:-14px;
+    border-radius:7px;
+    color:var(--subtle) !important;
+  }
+  #launcher-page .catalog-actions .details:is(:hover,:focus-visible) {
+    color:var(--paper) !important;
+    background:var(--ground) !important;
+  }
   #launcher-page .library-search__hint { color:var(--subtle) !important; font:400 13px/1.5 var(--font-body) !important; }
   .manufacturer:nth-child(4) img { transform:scale(2.75); max-width:33%; }
 }

@@ -140,6 +140,7 @@ a:hover > .icon:last-child { transform: translate(2px,-2px); }
   .site-nav-side { display: contents !important; }
   .site-header .main-nav a {
     position: relative;
+    padding-block:10px !important;
     font: 470 clamp(14px,1vw,17px)/1.5 var(--font-body) !important;
     color: inherit !important;
     letter-spacing: -.012em !important;
@@ -147,7 +148,7 @@ a:hover > .icon:last-child { transform: translate(2px,-2px); }
   .site-header .main-nav a::after {
     content: "";
     position: absolute;
-    left: 0; right: 0; bottom: -6px;
+    left: 0; right: 0; bottom: 4px;
     height: 1px;
     background: var(--signal) !important;
     box-shadow: none !important;
@@ -552,8 +553,9 @@ a:hover > .icon:last-child { transform: translate(2px,-2px); }
   .starter-templates .omni-template-card small { font:400 14px/1.55 var(--font-body) !important; color:var(--subtle) !important; }
   .starter-templates .omni-template-card:hover { border-color:var(--ice) !important; }
   @media(min-width:1001px) {
-    .community-shell .community-toolbar { grid-template-columns:minmax(0,1fr) 162px 205px auto !important; }
-    #community-root .community-toolbar:has(#community-publish-open:disabled) { grid-template-columns:minmax(0,1fr) 170px 205px !important; }
+    .community-shell .community-toolbar { grid-template-columns:minmax(0,1fr) 195px 205px auto !important; }
+    #community-root .community-toolbar:has(#community-publish-open:disabled),
+    #contributions-root .community-toolbar { grid-template-columns:minmax(0,1fr) 195px 205px !important; }
   }
   @media(max-width:1000px) {
     .community-shell .community-toolbar { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
@@ -576,5 +578,73 @@ a:hover > .icon:last-child { transform: translate(2px,-2px); }
   @media(max-width:540px) {
     .community-shell .community-toolbar { grid-template-columns:1fr !important; }
     .community-grid .community-card { padding:16px !important; }
+  }
+}
+
+@layer chrome {
+  /* Keep text controls out of the legacy button fill and expose a full hit area. */
+  .account-panel .account-text-button {
+    padding:10px 12px !important;
+    margin-inline-start:-12px !important;
+    min-height:40px !important;
+    font:500 14px/1.4 var(--font-body) !important;
+    background:none !important;
+    color:var(--paper) !important;
+  }
+  .contact-modal .contact-modal__head, .contact-modal .contact-modal__actions {
+    background:transparent !important;
+    box-shadow:none !important;
+  }
+  .contact-modal .contact-field > span, .contact-modal .contact-status {
+    color:var(--subtle) !important;
+    font:500 13px/1.4 var(--font-body) !important;
+    text-transform:none;
+    letter-spacing:0;
+  }
+  .contact-field em { opacity:1; letter-spacing:0; }
+  .contact-modal .contact-status:empty { display:none; }
+  .contact-modal .contact-status[data-kind="error"] { color:var(--signal) !important; }
+  .contact-modal .contact-status[data-kind="ok"] { color:var(--mint) !important; }
+  .contact-modal .contact-field :is(input,.contact-editor__body), .contact-modal .contact-toolbar {
+    border-color:var(--stroke) !important;
+    box-shadow:none !important;
+    color:var(--paper) !important;
+    background:var(--ground) !important;
+  }
+  .contact-modal .contact-field :is(input,.contact-editor__body):focus { border-color:var(--subtle) !important; }
+  .contact-modal .contact-editor__body { margin-top:-6px; }
+  .contact-modal .contact-toolbar {
+    display:grid;
+    grid-template-columns:repeat(8,minmax(0,1fr));
+    gap:2px;
+    padding:5px;
+    border-bottom:1px solid var(--stroke);
+  }
+  .contact-modal .contact-toolbar button {
+    display:grid;
+    place-items:center;
+    padding:0;
+    height:34px;
+    min-width:0;
+    font-size:13px;
+    color:var(--paper) !important;
+    background:transparent !important;
+  }
+  .contact-modal .contact-toolbar button:is(:hover,:focus-visible) { background:var(--stroke) !important; }
+  .contact-modal .contact-modal__actions button { min-height:42px; padding-inline:18px; font-size:13px; }
+  .contact-modal .contact-cancel,.contact-modal .contact-modal__close {
+    background:none !important; color:var(--paper) !important; border-color:var(--stroke) !important;
+  }
+  @media(max-width:440px) {
+    .contact-modal .contact-modal__panel { padding:18px; }
+  }
+  @media(max-width:359px) {
+    .contact-modal .contact-toolbar { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  }
+  .omni-docs-nav__links a { padding-inline:12px !important; }
+  #omni-root .omni-commandbar > .omni-midi-map-button { padding-inline:12px !important; }
+  @media(max-width:560px) {
+    #omni-root .omni-mobile-nav { width:100%; box-sizing:border-box; }
+    #omni-root .omni-mobile-nav__button { font-size:10px; padding-inline:10px; }
   }
 }

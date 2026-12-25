@@ -1210,7 +1210,7 @@ test('Community preview recording opens from the click gesture and has a direct-
   assert.match(app, /link\.rel = 'opener'/);
   assert.match(page, /community\.js\?v=20261224-recorder-popup-r1/);
   assert.match(page, /community\.css\?v=20261224-recorder-fallback-r1/);
-  assert.match(worker, /overture-shell-v198/);
+  assert.match(worker, /overture-shell-v199/);
   assert.match(worker, /community\.js\?v=20261224-recorder-popup-r1/);
   assert.match(worker, /community\.css\?v=20261224-recorder-fallback-r1/);
   assert.match(styles, /\.community-recorder-fallback/);
@@ -1254,7 +1254,7 @@ test('Sequential Pro 3 modulation matrix matches the faceplate and remains respo
   const asset = '/css/sequential-pro-3.css?v=20261216-pro3-mod-matrix-r1';
   assert.ok(page.includes(asset));
   assert.ok(worker.includes(asset));
-  assert.match(worker, /overture-shell-v198/);
+  assert.match(worker, /overture-shell-v199/);
 });
 
 test('Studio artwork, instrument previews and page styles are available offline', async () => {
@@ -1282,4 +1282,17 @@ test('Community and profile patches open directly in the editor, including publi
   }
   assert.ok(editor.includes('const patchData = payload?.data ?? payload;'));
   assert.ok(editor.includes('this.communitySource = payload?.communityItemId ?'));
+});
+
+test('Homepage section actions have consistent insets and avoid legacy theme fills', async () => {
+  const [page, home, theme] = await Promise.all(['index.html', 'css/home.css', 'css/site-theme.css']
+    .map(file => readFile(new URL('../' + file, import.meta.url), 'utf8')));
+  for (const destination of ['/library', '/omni', '/experiments', '/community', '/about']) {
+    const action = [...page.matchAll(/<a class="chapter-link[^"]*" href="([^"]+)"/g)]
+      .find(match => match[1] === destination);
+    assert.ok(action, 'Missing section action for ' + destination);
+  }
+  const style = home.match(/\.chapter-link\s*\{([^}]+)\}/)?.[1];
+  assert.match(style, /padding:\s*\d+px\s+(?:1[6-9]|[2-9]\d)px/);
+  assert.doesNotMatch(theme, /\.showcase-cta\s*\{[^}]*background:/);
 });
