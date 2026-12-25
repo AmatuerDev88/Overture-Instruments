@@ -97,10 +97,15 @@ html[data-theme="light"] .manufacturer img { filter:brightness(0); opacity:.86; 
 @layer chrome {
   #launcher-page { background:var(--ground) !important; }
   #launcher-page .library-search__hint { color:var(--subtle) !important; font:400 13px/1.5 var(--font-body) !important; }
-  .manufacturer:nth-child(4) img { transform:scale(1.75); max-width:52%; }
+  .manufacturer:nth-child(4) img { transform:scale(2.75); max-width:33%; }
 }
 
 @layer chrome {
+  .catalog-search .library-search__hint { display:none !important; }
+  #launcher-page #instrument-search-status {
+    display:block !important; position:static !important; width:auto !important; height:auto !important;
+    clip-path:none !important; clip:auto !important; color:var(--subtle) !important; font:450 14px/1.5 var(--font-body) !important;
+  }
   #instrument-search { background:transparent !important; color:var(--paper) !important; }
   #launcher-page .library-search__empty[hidden] { display:none !important; }
   #launcher-page .library-search__empty:not([hidden]) { display:grid !important; }

@@ -110,7 +110,8 @@ class OmniApp {
       if (communityImport) {
         sessionStorage.removeItem('overture.community.import');
         const payload = JSON.parse(communityImport);
-        const patchData = payload?.data && payload?.communityItemId ? payload.data : payload;
+        // A public import has no owner ID. Only use the ID for editing privileges.
+        const patchData = payload?.data ?? payload;
         this.patch = validatePatch(patchData);
         this.currentId = null;
         this.workspaceRestored = false;

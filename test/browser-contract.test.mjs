@@ -914,8 +914,11 @@ test('Homepage includes a dedicated, theme-aware Community feature after Experim
   const comingSoon = page.indexOf('class="home-coming-soon"');
   assert.ok(experiments >= 0 && community > experiments && comingSoon > community);
   assert.match(page, /href="\/community"/);
-  assert.match(page, /OMNI PATCHES/);
-  assert.match(page, /INSTRUMENT PRESETS/);
+  assert.match(page, /OMNI patches/);
+  assert.ok(page.includes('href="/community?type=omni_patch"'));
+  assert.ok(page.includes('href="/community?type=instrument_preset"'));
+  assert.ok(page.includes('href="/community?publish=1"'));
+  assert.match(page, /Instrument presets/);
   assert.match(styles, /\.feature-section--community/);
   assert.match(styles, /html\[data-theme="light"\] \.feature-section--community/);
   assert.match(styles, /@media \(max-width: 760px\)[\s\S]*feature-layout--community/);
@@ -1207,7 +1210,7 @@ test('Community preview recording opens from the click gesture and has a direct-
   assert.match(app, /link\.rel = 'opener'/);
   assert.match(page, /community\.js\?v=20261224-recorder-popup-r1/);
   assert.match(page, /community\.css\?v=20261224-recorder-fallback-r1/);
-  assert.match(worker, /overture-shell-v195/);
+  assert.match(worker, /overture-shell-v198/);
   assert.match(worker, /community\.js\?v=20261224-recorder-popup-r1/);
   assert.match(worker, /community\.css\?v=20261224-recorder-fallback-r1/);
   assert.match(styles, /\.community-recorder-fallback/);
@@ -1251,7 +1254,7 @@ test('Sequential Pro 3 modulation matrix matches the faceplate and remains respo
   const asset = '/css/sequential-pro-3.css?v=20261216-pro3-mod-matrix-r1';
   assert.ok(page.includes(asset));
   assert.ok(worker.includes(asset));
-  assert.match(worker, /overture-shell-v195/);
+  assert.match(worker, /overture-shell-v198/);
 });
 
 test('Studio artwork, instrument previews and page styles are available offline', async () => {
@@ -1267,4 +1270,16 @@ test('Studio artwork, instrument previews and page styles are available offline'
     const bytes = await readFile(new URL('..' + asset, import.meta.url));
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', asset);
   }
+});
+
+test('Community and profile patches open directly in the editor, including public imports', async () => {
+  const [community, profile, editor] = await Promise.all(
+    ['community', 'contributions', 'omni'].map(name => readFile(new URL('../js/' + name + '.js', import.meta.url), 'utf8')),
+  );
+  for (const source of [community, profile]) {
+    assert.ok(source.includes("sessionStorage.setItem('overture.community.import'"));
+    assert.ok(source.includes("window.location.assign('/omni?editor=1')"));
+  }
+  assert.ok(editor.includes('const patchData = payload?.data ?? payload;'));
+  assert.ok(editor.includes('this.communitySource = payload?.communityItemId ?'));
 });

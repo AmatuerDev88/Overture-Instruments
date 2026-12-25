@@ -98,6 +98,7 @@
       <div class="feature-layout">
         <a class="library-photo reveal" href="/library" aria-label="Browse instruments">
           <img src="/ui/Art/hohner-d6.webp" loading="lazy" alt="Hohner Clavinet D6 emulator">
+          <span class="instrument-specs"><strong>Hohner Clavinet D6</strong>60 keys · 8 registrations</span>
         </a>
         <div class="feature-copy reveal">
           <h2 id="library-title">Explore the OI <em>Library</em></h2>
@@ -121,26 +122,7 @@
           <a class="chapter-link" href="/omni">Open OMNI <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
         </div>
         <div class="omni-patch-showcase reveal" role="button" tabindex="0" aria-label="Launch the OMNI modular synthesis workspace">
-          <svg viewBox="0 0 600 290" aria-hidden="true" class="patch-diagram">
-            <g class="cables"><path d="M128 86C153 86 151 100 196 100M78 115Q78 224 154 224M340 100Q389 100 420 100M313 224Q380 224 380 128T420 116M566 94Q620 94 581 227L554 227"/></g>
-            <g class="modules">
-              <rect x="8" y="45" width="120" height="70" rx="5"/>
-              <rect x="196" y="45" width="144" height="93" rx="5"/>
-              <rect x="420" y="45" width="146" height="93" rx="5"/>
-              <rect x="154" y="179" width="159" height="85" rx="5"/>
-              <rect x="420" y="190" width="134" height="74" rx="5"/>
-            </g>
-            <g fill="currentColor">
-              <text x="20" y="65">Keyboard</text><text x="208" y="65">Oscillator</text>
-              <text x="432" y="65">Filter</text><text x="166" y="200">Envelope</text><text x="432" y="211">Output</text>
-              <path d="M20 75h96v29H20z"/>
-            </g>
-            <path stroke="var(--surface)" stroke-width="5" d="M32 74v19m12-19v19m24-19v19m12-19v19m12-19v19m24-19v19"/>
-            <path stroke="var(--surface)" d="M32 74v30m12-30v30m12-30v30m12-30v30m12-30v30m12-30v30m12-30v30"/>
-            <path class="traces" d="M208 98q10-39 20 0t20 0t20 0t20 0t20 0t20 0M433 85h50c36 0 30 32 71 32M166 248l19-35 34 16h56l25 19M433 233h10l4-7 3 15 4-22 3 25 5-16 4 7 3-8 3 6h10l4-5 5 13 3-18 4 15 4-5h30"/>
-            <g class="ports"><circle cx="128" cy="86" r="4"/><circle cx="196" cy="100" r="4"/><circle cx="340" cy="100" r="4"/><circle cx="420" cy="100" r="4"/><circle cx="566" cy="94" r="4"/><circle cx="78" cy="115" r="4"/><circle cx="154" cy="224" r="4"/><circle cx="313" cy="224" r="4"/><circle cx="420" cy="116" r="4"/><circle cx="554" cy="227" r="4"/></g>
-          </svg>
-          <span class="patch-route">PATCH · PLAY · EXPORT <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span>
+          <img src="/ui/Art/omni-engine.webp" width="1344" height="690" loading="lazy" alt="OMNI engine view with a keyboard, oscillator, envelope, filter, amplifier and audio output">
         </div>
       </div>
     </section>
@@ -175,12 +157,13 @@
         <div class="feature-copy reveal">
           <h2 id="community-feature-title">A home for<br>shared <em>sounds.</em></h2>
           <p>Browse patches and presets made by other musicians, try them in your browser, and share sounds of your own.</p>
+          <a class="chapter-link" href="/community">Browse community patches <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
         </div>
-        <a class="community-feature-showcase reveal" href="/community" aria-label="Explore the Overture Community patch library">
-          <span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10v4M7 6v12M12 2v20M17 6v12M22 10v4"/></svg><span>OMNI PATCHES<small>Modular sounds to explore</small></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span>
-          <span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M0 12Q3-4 6 12t6 0t6 0t6 0"/></svg><span>INSTRUMENT PRESETS<small>Sounds for Overture emulators</small></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span>
-          <span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h3m3-5v10m4-15v20m4-15v10m3-5h3"/></svg><span>SHARE YOUR OWN<small>Publish a sound you've made</small></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span>
-        </a>
+        <nav class="community-feature-showcase reveal" aria-label="Explore the Overture Community patch library">
+          <a href="/community?type=omni_patch"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10v4M7 6v12M12 2v20M17 6v12M22 10v4"/></svg><span>OMNI patches<small>Modular sounds to explore</small></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+          <a href="/community?type=instrument_preset"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M0 12Q3-4 6 12t6 0t6 0t6 0"/></svg><span>Instrument presets<small>Sounds for Overture emulators</small></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+          <a href="/community?publish=1"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h3m3-5v10m4-15v20m4-15v10m3-5h3"/></svg><span>Share your own<small>Publish a sound you've made</small></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+        </nav>
       </div>
     </section>
     <aside class="home-coming-soon" aria-label="More from Overture Instruments">

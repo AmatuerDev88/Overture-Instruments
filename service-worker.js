@@ -1,4 +1,4 @@
-const CACHE = 'overture-shell-v195';
+const CACHE = 'overture-shell-v198';
 const APP_SHELL = [
   '/account',
   '/login',
@@ -39,6 +39,7 @@ const APP_SHELL = [
   '/css/studio.css',
   '/css/catalog.css',
   '/ui/dm-mono.woff2',
+  '/ui/Art/omni-engine.webp',
   '/ui/Art/hohner-d6.webp',
   '/ui/Art/little-phatty.webp',
   '/ui/Art/prophet10.webp',
