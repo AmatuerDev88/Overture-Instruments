@@ -190,12 +190,14 @@ a:hover > .icon:last-child { transform: translate(2px,-2px); }
     min-height: 0 !important;
     height: clamp(38px,2.65vw,50px) !important;
     color: inherit !important;
-    font: 480 clamp(14px,1.05vw,18px)/1 var(--font-body) !important;
+    font: 480 clamp(14px,1.05vw,18px)/1.4 var(--font-body) !important;
     box-shadow: none !important;
   }
   .header-account:not(.is-signed-in) .header-account__label {
     display: inline-block !important;
     font: inherit !important;
+    line-height: 1.4 !important;
+    overflow: visible !important;
     color: inherit !important;
     letter-spacing: 0 !important;
     text-transform: lowercase !important;

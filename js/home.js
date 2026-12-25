@@ -79,7 +79,6 @@
     photos[slide].classList.add('is-current');
     const [name, href] = instruments[slide];
     current.href = art.href = href;
-    illuminatePanel();
     art.setAttribute('aria-label', 'Open ' + name);
     current.querySelector('span').textContent = name;
   }
@@ -112,39 +111,6 @@
     }).observe(product);
   }
 
-  // The key beds have different margins and octave ranges in each emulator.
-  const keyBeds = [
-    { left:1.66, right:1.66, top:67.8, bottom:5.6, count:36 },
-    { left:19.98, right:14.13, top:61.2, bottom:5.8, count:36 },
-    { left:24.76, right:19.2, top:76.5, bottom:5.7, count:22 },
-  ];
-  const lights = document.createElement('span');
-  lights.className = 'key-lights';
-  lights.setAttribute('aria-hidden', 'true');
-  art.append(lights);
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  function glow(key, delay = 0) {
-    if (!key?.animate || reduceMotion.matches) return;
-    key.getAnimations().forEach(effect => effect.cancel());
-    key.animate([{opacity:0}, {opacity:.95, offset:.15}, {opacity:0}], {duration:630, delay});
-  }
-  function illuminatePanel() {
-    const {left, right, top, bottom, count} = keyBeds[slide];
-    lights.style.inset = [top, right, bottom, left].map(n => n + '%').join(' ');
-    lights.replaceChildren(...Array.from({length:count}, () => document.createElement('i')));
-    for (let i = 0; i < count; i++) glow(lights.children[i], 380 + i * 25);
-  }
-  let lastKey;
-  art.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse') return;
-    const rect = lights.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width;
-    const key = event.clientY >= rect.top && event.clientY <= rect.bottom
-      ? lights.children[Math.floor(x * lights.childElementCount)] : null;
-    if (key !== lastKey) glow(key);
-    lastKey = key;
-  });
-  illuminatePanel();
   let touch;
   hero.addEventListener('touchstart', event => { touch = event.touches[0]; }, { passive: true });
   hero.addEventListener('touchend', event => {
